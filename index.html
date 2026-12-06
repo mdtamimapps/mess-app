@@ -52,24 +52,31 @@ button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
 </head>
 <body>
 
-<!-- ========== CONFIG: এখানে ছবি, সাউন্ড, মিউজিক বসাও ========== -->
+<!-- ========== CONFIG: ছবি, সাউন্ড, মিউজিক ========== -->
 <script>
 const CFG = {
-  IMAGES: [],   // loading e ছবি: ["https://...jpg", "https://...png"]
-  SOUNDS: [],   // random আওয়াজ: ["https://...mp3"]
-  BG_MUSIC: ""  // background music: "https://...mp3"
+  IMAGES: [
+    "images/guru.jpg",
+    "images/lalon.jpg",
+    "images/akash.jpg",
+    "images/pranto.jpg",
+    "images/samiul.jpg",
+    "images/tamim.jpg"
+  ],
+  SOUNDS: [],           // ← MP3 আপলোড করলে এখানে: ["sounds/1.mp3"]
+  BG_MUSIC: ""          // ← MP3 আপলোড করলে এখানে: "music/bg.mp3"
 };
 
-// ========== MEMBERS: নমুনা ডেটা, এখানে আসল সংখ্যা বসাও ==========
+// ========== MEMBERS: ছবি বসানো হয়েছে, টাকা এখনো নমুনা ==========
 // dep=জমা, bazar=বাজার, rent=বাসা ভাড়া, wifi=ওয়াইফাই, khala=খালা বিল,
 // service=সার্ভিস চার্জ, bill=কারেন্ট বিল, meals=মোট মিল, off=unavailable
 const MEMBERS = [
-  {id:"262-11-206", name:"গুরু",    dep:2500,bazar:1800,rent:1200,wifi:300,khala:200,service:100,bill:250,meals:58, img:"", off:false},
-  {id:"262-35-478", name:"লালন",    dep:2400,bazar:2100,rent:1200,wifi:300,khala:200,service:100,bill:240,meals:72, img:"", off:false},
-  {id:"262-35-012", name:"আকাশ",    dep:2000,bazar:1500,rent:1200,wifi:300,khala:200,service:100,bill:220,meals:46, img:"", off:false},
-  {id:"262-35-433", name:"প্রান্ত", dep:2600,bazar:2300,rent:1200,wifi:300,khala:200,service:100,bill:260,meals:95, img:"", off:false},
-  {id:"262-35-473", name:"সামিউল",  dep:2200,bazar:1900,rent:1200,wifi:300,khala:200,service:100,bill:230,meals:110,img:"", off:false},
-  {id:"262-35-197", name:"তামীম",   dep:3000,bazar:2800,rent:1200,wifi:300,khala:200,service:100,bill:280,meals:160,img:"", off:false, admin:true}
+  {id:"262-11-206", name:"গুরু",    dep:2500,bazar:1800,rent:1200,wifi:300,khala:200,service:100,bill:250,meals:58, img:"images/guru.jpg",   off:false},
+  {id:"262-35-478", name:"লালন",    dep:2400,bazar:2100,rent:1200,wifi:300,khala:200,service:100,bill:240,meals:72, img:"images/lalon.jpg",  off:false},
+  {id:"262-35-012", name:"আকাশ",    dep:2000,bazar:1500,rent:1200,wifi:300,khala:200,service:100,bill:220,meals:46, img:"images/akash.jpg",  off:false},
+  {id:"262-35-433", name:"প্রান্ত", dep:2600,bazar:2300,rent:1200,wifi:300,khala:200,service:100,bill:260,meals:95, img:"images/pranto.jpg", off:false},
+  {id:"262-35-473", name:"সামিউল",  dep:2200,bazar:1900,rent:1200,wifi:300,khala:200,service:100,bill:230,meals:110,img:"images/samiul.jpg", off:false},
+  {id:"262-35-197", name:"তামীম",   dep:3000,bazar:2800,rent:1200,wifi:300,khala:200,service:100,bill:280,meals:160,img:"images/tamim.jpg",  off:false, admin:true}
 ];
 
 // রেয়ার/কমন টিয়ার: মিল বেশি = ভালো কার্ড
