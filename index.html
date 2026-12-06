@@ -52,22 +52,15 @@ button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
 </head>
 <body>
 
-<!-- ========== CONFIG: ছবি, সাউন্ড, মিউজিক ========== -->
+<!-- ========== CONFIG ========== -->
 <script>
 const CFG = {
-  IMAGES: [
-    "images/guru.jpg",
-    "images/lalon.jpg",
-    "images/akash.jpg",
-    "images/pranto.jpg",
-    "images/samiul.jpg",
-    "images/tamim.jpg"
-  ],
-  SOUNDS: [],           // ← MP3 আপলোড করলে এখানে: ["sounds/1.mp3"]
-  BG_MUSIC: ""          // ← MP3 আপলোড করলে এখানে: "music/bg.mp3"
+  IMAGES: [],           // ← খালি: লোডিংয়ে ছবি আসবে না, শুধু ইমোজি
+  SOUNDS: [],           // ← MP3 আপলোড করলে: ["sounds/1.mp3"]
+  BG_MUSIC: ""          // ← MP3 আপলোড করলে: "music/bg.mp3"
 };
 
-// ========== MEMBERS: ছবি বসানো হয়েছে, টাকা এখনো নমুনা ==========
+// ========== MEMBERS ==========
 // dep=জমা, bazar=বাজার, rent=বাসা ভাড়া, wifi=ওয়াইফাই, khala=খালা বিল,
 // service=সার্ভিস চার্জ, bill=কারেন্ট বিল, meals=মোট মিল, off=unavailable
 const MEMBERS = [
@@ -79,7 +72,7 @@ const MEMBERS = [
   {id:"262-35-197", name:"তামীম",   dep:3000,bazar:2800,rent:1200,wifi:300,khala:200,service:100,bill:280,meals:160,img:"images/tamim.jpg",  off:false, admin:true}
 ];
 
-// রেয়ার/কমন টিয়ার: মিল বেশি = ভালো কার্ড
+// মিল বেশি = ভালো কার্ড
 const TIERS = [
   [150,"লেজেন্ডারি","linear-gradient(135deg,#fff3b0,#f5c542,#ff9f1c,#fff3b0)"],
   [100,"এপিক","linear-gradient(135deg,#f0e4ff,#b388ff,#7c4dff)"],
@@ -148,7 +141,7 @@ function show(id) {
   ["s-login","s-dash","s-others"].forEach(x => $("#" + x).classList.toggle("hide", x !== id));
 }
 
-// ---------- Card (FIFA/eFootball style) ----------
+// ---------- Card ----------
 function card(m) {
   const t = tierOf(m.meals), r = rate();
   const S = [["dep","জমা"],["bazar","বাজার"],["rent","বাসা"],["wifi","ওয়াইফাই"],
@@ -165,12 +158,13 @@ function card(m) {
   </div>`;
 }
 
-// ---------- Loading with random images + sound ----------
+// ---------- Loading (শুধু ইমোজি, ছবি না) ----------
 function runLoad(done) {
   const load = $("#load"), bar = $("#bar"), pct = $("#pct"), col = $("#collage");
-  const n = Math.min(3, Math.max(2, CFG.IMAGES.length || 3));
   const emojis = ["⚽","🍛","🎮","🏆","🔥"];
-  const chosen = [...Array(n)].map((_, i) => CFG.IMAGES.length
+  // CFG.IMAGES খালি হলে শুধু ইমোজি; ভরা থাকলে ছবি
+  const n = CFG.IMAGES.length ? Math.min(3, Math.max(2, CFG.IMAGES.length)) : 3;
+  const chosen = [...Array(n)].map(() => CFG.IMAGES.length
     ? CFG.IMAGES[Math.floor(Math.random() * CFG.IMAGES.length)] : null);
   col.innerHTML = chosen.map((src, i) => src
     ? `<div class="tile" style="background-image:url('${src}');animation-delay:${i * .15}s"></div>`
@@ -215,7 +209,6 @@ function renderDash() {
   $("#myCard").innerHTML = card(me);
 }
 
-// refresh live numbers every 5 seconds
 setInterval(() => { if (me && !$("#s-dash").classList.contains("hide")) renderDash(); }, 5000);
 
 // ---------- Other profiles ----------
@@ -232,7 +225,6 @@ function openOther(i) {
   });
 }
 
-// Enter key on login
 $("#idIn").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 </script>
 </body>
