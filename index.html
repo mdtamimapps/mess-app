@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>La_familia_de_seis_hermanos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,"Noto Sans Bengali","Kalpurush",sans-serif;color:#f1f3f8;background:radial-gradient(circle at 50% 0%,#24305a,#0b0f1a 60%);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:960px;margin:auto;padding:16px}
+.hide{display:none!important}
+h1{margin:8px 0 2px;text-align:center;font-size:1.3rem;color:#f5c542;letter-spacing:1px}
+.sub{text-align:center;color:#8b93a7;font-size:.85rem;margin-bottom:14px}
+.panel{background:#141b2dcc;border:1px solid #2a3556;border-radius:16px;padding:16px;margin-bottom:14px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #2a3556;background:#0b0f1a;color:#fff;font-size:1rem}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,#f5c542,#ff9f1c);color:#1a1200;font-weight:700;width:100%;margin-top:10px}
+button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
+.err{color:#ff6b6b;min-height:1.2em;margin-top:8px;font-size:.9rem;text-align:center}
+.rate{text-align:center}
+.rate .big{font-size:2.4rem;font-weight:900;color:#f5c542;margin:4px 0}
+.live{color:#7CFC9A;font-size:.85rem}
+.live::before{content:"● ";animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.meta{display:flex;justify-content:center;gap:16px;color:#8b93a7;font-size:.85rem;flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;justify-items:center}
+#load{position:fixed;inset:0;background:#070a12;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;gap:18px}
+.collage{display:flex;gap:8px;height:150px}
+.tile{width:110px;height:150px;border-radius:14px;background-size:cover;background-position:center;background-color:#1c2540;border:2px solid #f5c542;display:flex;align-items:center;justify-content:center;font-size:2.5rem;animation:pop .6s ease both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.bar{width:min(320px,80vw);height:10px;background:#1c2540;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ff9f1c)}
+#pct{font-weight:700;color:#f5c542}
+.fc{position:relative;width:260px;border-radius:18px;padding:14px 12px 12px;color:#111;box-shadow:0 10px 30px #000a;overflow:hidden}
+.fc .nm{font-weight:800;font-size:.95rem;text-transform:uppercase;text-align:center;border-bottom:2px solid #0003;padding-bottom:6px;margin:0 0 8px 40px;letter-spacing:.5px}
+.fc .rt{position:absolute;top:12px;left:12px;background:#0003;color:#fff;border-radius:50%;width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1;font-size:1.1rem}
+.fc .rt small{font-size:.5rem;font-weight:600;margin-top:2px}
+.fc .ph,.fc img{width:100%;height:150px;object-fit:cover;border-radius:12px;background:#0002;display:flex;align-items:center;justify-content:center;font-size:3.5rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;text-align:center}
+.stats div{background:#0007;color:#fff;border-radius:8px;padding:4px 0}
+.stats b{display:block;font-size:.8rem}
+.stats span{font-size:.58rem;opacity:.9}
+.fc .tier{text-align:center;font-weight:800;font-size:.8rem;margin-top:8px;letter-spacing:1px}
+.fc .price{text-align:center;margin-top:6px;font-weight:800;background:#0006;color:#fff;border-radius:8px;padding:5px}
+.fc .unav{position:absolute;inset:0;background:#000b;color:#ff6b6b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.3rem;letter-spacing:2px}
+.clickable{cursor:pointer;transition:transform .2s}
+.clickable:hover{transform:translateY(-4px)}
+#modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+</style>
+</head>
+<body>
+
+<!-- ========== CONFIG: এখানে ছবি, সাউন্ড, মিউজিক বসাও ========== -->
+<script>
+const CFG = {
+  IMAGES: [],   // loading e ছবি: ["https://...jpg", "https://...png"]
+  SOUNDS: [],   // random আওয়াজ: ["https://...mp3"]
+  BG_MUSIC: ""  // background music: "https://...mp3"
+};
+
+// ========== MEMBERS: নমুনা ডেটা, এখানে আসল সংখ্যা বসাও ==========
+// dep=জমা, bazar=বাজার, rent=বাসা ভাড়া, wifi=ওয়াইফাই, khala=খালা বিল,
+// service=সার্ভিস চার্জ, bill=কারেন্ট বিল, meals=মোট মিল, off=unavailable
+const MEMBERS = [
+  {id:"262-11-206", name:"গুরু",    dep:2500,bazar:1800,rent:1200,wifi:300,khala:200,service:100,bill:250,meals:58, img:"", off:false},
+  {id:"262-35-478", name:"লালন",    dep:2400,bazar:2100,rent:1200,wifi:300,khala:200,service:100,bill:240,meals:72, img:"", off:false},
+  {id:"262-35-012", name:"আকাশ",    dep:2000,bazar:1500,rent:1200,wifi:300,khala:200,service:100,bill:220,meals:46, img:"", off:false},
+  {id:"262-35-433", name:"প্রান্ত", dep:2600,bazar:2300,rent:1200,wifi:300,khala:200,service:100,bill:260,meals:95, img:"", off:false},
+  {id:"262-35-473", name:"সামিউল",  dep:2200,bazar:1900,rent:1200,wifi:300,khala:200,service:100,bill:230,meals:110,img:"", off:false},
+  {id:"262-35-197", name:"তামীম",   dep:3000,bazar:2800,rent:1200,wifi:300,khala:200,service:100,bill:280,meals:160,img:"", off:false, admin:true}
+];
+
+// রেয়ার/কমন টিয়ার: মিল বেশি = ভালো কার্ড
+const TIERS = [
+  [150,"লেজেন্ডারি","linear-gradient(135deg,#fff3b0,#f5c542,#ff9f1c,#fff3b0)"],
+  [100,"এপিক","linear-gradient(135deg,#f0e4ff,#b388ff,#7c4dff)"],
+  [50,"রেয়ার","linear-gradient(135deg,#e1f5ff,#4fc3f7,#0288d1)"],
+  [0,"কমন","linear-gradient(135deg,#eceff1,#b0bec5,#78909c)"]
+];
+</script>
+
+<!-- Loading overlay -->
+<div id="load" class="hide">
+  <div class="collage" id="collage"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="pct">0%</div>
+</div>
+
+<div class="wrap">
+  <!-- LOGIN -->
+  <section id="s-login">
+    <h1>La_familia_de_seis_hermanos</h1>
+    <div class="sub">মেস ম্যানেজমেন্ট সিস্টেম</div>
+    <div class="panel">
+      <input id="idIn" placeholder="ID লিখো (262-xx-xxx)" autocomplete="off">
+      <button onclick="login()">প্রবেশ করো</button>
+      <div class="err" id="err"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="s-dash" class="hide">
+    <h1>ড্যাশবোর্ড</h1>
+    <div class="sub" id="hello"></div>
+    <div class="panel rate">
+      <div>বর্তমান মিল রেট</div>
+      <div class="big" id="rate"></div>
+      <div class="live">লাইভ আপডেট</div>
+      <div class="meta" id="totals"></div>
+    </div>
+    <div class="panel" id="myCard" style="display:flex;justify-content:center"></div>
+    <button class="ghost" onclick="showOthers()">অন্য প্রোফাইল দেখুন</button>
+    <button class="ghost" onclick="logout()">লগ আউট</button>
+  </section>
+
+  <!-- OTHER PROFILES -->
+  <section id="s-others" class="hide">
+    <h1>সব প্রোফাইল</h1>
+    <div class="grid" id="gridAll" style="margin-top:14px"></div>
+    <button class="ghost" onclick="show('s-dash')">ফিরে যাও</button>
+  </section>
+</div>
+
+<div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
+
+<audio id="bg" loop></audio>
+<audio id="fx"></audio>
+
+<script>
+const $ = s => document.querySelector(s);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const tierOf = m => TIERS.find(t => m >= t[0]);
+const tot = k => MEMBERS.reduce((s, m) => s + m[k], 0);
+const rate = () => { const meals = tot("meals"); return meals ? tot("bazar") / meals : 0; };
+const money = n => "৳" + Math.round(n).toLocaleString("bn-BD");
+let me = null;
+
+function show(id) {
+  ["s-login","s-dash","s-others"].forEach(x => $("#" + x).classList.toggle("hide", x !== id));
+}
+
+// ---------- Card (FIFA/eFootball style) ----------
+function card(m) {
+  const t = tierOf(m.meals), r = rate();
+  const S = [["dep","জমা"],["bazar","বাজার"],["rent","বাসা"],["wifi","ওয়াইফাই"],
+             ["khala","খালা"],["service","সার্ভিস"],["bill","কারেন্ট"],["meals","মিল"]];
+  const val = k => k === "meals" ? m.meals : Math.round(m[k]).toLocaleString("bn-BD");
+  return `<div class="fc" style="background:${t[2]}">
+    <div class="rt">${m.meals.toLocaleString("bn-BD")}<small>${t[1]}</small></div>
+    <div class="nm">${m.name}${m.admin ? " ★" : ""}</div>
+    ${m.img ? `<img src="${m.img}" alt="">` : `<div class="ph">👤</div>`}
+    <div class="stats">${S.map(([k, l]) => `<div><b>${val(k)}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="tier">${t[1]} · ${m.admin ? "এডমিন" : "সদস্য"}</div>
+    <div class="price">দাম ${money(m.meals * r)}</div>
+    ${m.off ? `<div class="unav">UNAVAILABLE</div>` : ""}
+  </div>`;
+}
+
+// ---------- Loading with random images + sound ----------
+function runLoad(done) {
+  const load = $("#load"), bar = $("#bar"), pct = $("#pct"), col = $("#collage");
+  const n = Math.min(3, Math.max(2, CFG.IMAGES.length || 3));
+  const emojis = ["⚽","🍛","🎮","🏆","🔥"];
+  const chosen = [...Array(n)].map((_, i) => CFG.IMAGES.length
+    ? CFG.IMAGES[Math.floor(Math.random() * CFG.IMAGES.length)] : null);
+  col.innerHTML = chosen.map((src, i) => src
+    ? `<div class="tile" style="background-image:url('${src}');animation-delay:${i * .15}s"></div>`
+    : `<div class="tile" style="animation-delay:${i * .15}s">${pick(emojis)}</div>`).join("");
+  if (CFG.SOUNDS.length) { const f = $("#fx"); f.src = pick(CFG.SOUNDS); f.play().catch(() => {}); }
+  load.classList.remove("hide");
+  let p = 0;
+  const timer = setInterval(() => {
+    p += 2;
+    bar.style.width = p + "%";
+    pct.textContent = p + "%";
+    if (p >= 100) {
+      clearInterval(timer);
+      setTimeout(() => { load.classList.add("hide"); done(); }, 250);
+    }
+  }, 40);
+}
+
+// ---------- Login ----------
+function login() {
+  const v = $("#idIn").value.trim();
+  const m = MEMBERS.find(x => x.id === v);
+  if (!v.startsWith("262-") || !m) { $("#err").textContent = "ID ভুল হইছে মামু 😅"; return; }
+  $("#err").textContent = "";
+  if (CFG.BG_MUSIC) { const a = $("#bg"); a.src = CFG.BG_MUSIC; a.play().catch(() => {}); }
+  runLoad(() => { me = m; $("#idIn").value = ""; show("s-dash"); renderDash(); });
+}
+
+function logout() {
+  me = null;
+  $("#bg").pause();
+  show("s-login");
+}
+
+// ---------- Dashboard ----------
+function renderDash() {
+  if (!me) return;
+  $("#hello").textContent = `স্বাগতম, ${me.name}${me.admin ? " (এডমিন)" : ""}`;
+  $("#rate").textContent = "৳" + rate().toLocaleString("bn-BD", { maximumFractionDigits: 2 });
+  $("#totals").innerHTML = `<span>মোট মিল: ${tot("meals").toLocaleString("bn-BD")}</span>
+    <span>মোট বাজার: ${money(tot("bazar"))}</span><span>মোট জমা: ${money(tot("dep"))}</span>`;
+  $("#myCard").innerHTML = card(me);
+}
+
+// refresh live numbers every 5 seconds
+setInterval(() => { if (me && !$("#s-dash").classList.contains("hide")) renderDash(); }, 5000);
+
+// ---------- Other profiles ----------
+function showOthers() {
+  $("#gridAll").innerHTML = MEMBERS.map((m, i) =>
+    `<div class="clickable" onclick="openOther(${i})">${card(m)}</div>`).join("");
+  show("s-others");
+}
+
+function openOther(i) {
+  runLoad(() => {
+    $("#modal").innerHTML = card(MEMBERS[i]);
+    $("#modal").classList.remove("hide");
+  });
+}
+
+// Enter key on login
+$("#idIn").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+</script>
+</body>
+</html>
