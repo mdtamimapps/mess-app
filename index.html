@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0b0f1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>La_familia_de_seis_hermanos</title>
+<!-- গুগল ফন্ট (সুন্দর লেখার জন্য) -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:system-ui,"Noto Sans Bengali","Kalpurush",sans-serif;color:#f1f3f8;background:radial-gradient(circle at 50% 0%,#24305a,#0b0f1a 60%);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -26,13 +28,19 @@ button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
 .meta{display:flex;justify-content:center;gap:16px;color:#8b93a7;font-size:.85rem;flex-wrap:wrap}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;justify-items:center}
-#load{position:fixed;inset:0;background:#070a12;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;gap:18px}
-.collage{display:flex;gap:8px;height:150px}
-.tile{width:110px;height:150px;border-radius:14px;background-size:cover;background-position:center;background-color:#1c2540;border:2px solid #f5c542;display:flex;align-items:center;justify-content:center;font-size:2.5rem;animation:pop .6s ease both}
+
+/* ========== নতুন ওপেনিং স্ক্রিনের ডিজাইন ========== */
+#load{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,#141b2d,#070a12);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;gap:20px;overflow:hidden}
+.opening-pic{width:130px;height:130px;border-radius:50%;object-fit:cover;border:3px solid #f5c542;box-shadow:0 0 20px rgba(245,197,66,0.6);animation:glowPulse 2s infinite alternate, pop .8s ease both}
+@keyframes glowPulse{0%{box-shadow:0 0 10px rgba(245,197,66,0.4)}100%{box-shadow:0 0 30px rgba(245,197,66,0.9)}}
+.opening-text{font-family:'Cinzel', serif;font-size:1.4rem;color:#f5c542;text-align:center;letter-spacing:2px;text-shadow:0 0 10px rgba(245,197,66,0.5);animation:slideUpFade 1.5s ease-out;padding:0 20px;line-height:1.5}
+@keyframes slideUpFade{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-.bar{width:min(320px,80vw);height:10px;background:#1c2540;border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ff9f1c)}
-#pct{font-weight:700;color:#f5c542}
+/* ================================================= */
+
+.bar{width:min(320px,80vw);height:10px;background:#1c2540;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ff9f1c);box-shadow:0 0 10px #f5c542}
+#pct{font-weight:700;color:#f5c542;font-size:1.1rem;letter-spacing:1px}
 .fc{position:relative;width:260px;border-radius:18px;padding:14px 12px 12px;color:#111;box-shadow:0 10px 30px #000a;overflow:hidden}
 .fc .nm{font-weight:800;font-size:.95rem;text-transform:uppercase;text-align:center;border-bottom:2px solid #0003;padding-bottom:6px;margin:0 0 8px 40px;letter-spacing:.5px}
 .fc .rt{position:absolute;top:12px;left:12px;background:#0003;color:#fff;border-radius:50%;width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1;font-size:1.1rem}
@@ -55,17 +63,16 @@ button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
 <!-- ========== CONFIG ========== -->
 <script>
 const CFG = {
-  IMAGES: [],           // ← লোডিং ছবির জন্য (এখন খালি, চাইলে লিংক দিতে পারো)
-  SOUNDS: [],           // ← আওয়াজের জন্য: ["sounds/1.mp3"]
-  BG_MUSIC: ""          // ← গানের জন্য: "music/bg.mp3"
+  IMAGES: [],           // ← এখানে কিছু না দিলেও সমস্যা নেই
+  SOUNDS: [],           // ← আওয়াজের জন্য
+  BG_MUSIC: ""          // ← গানের জন্য
 };
 
 // 🔗 তোমার Apps Script Web App URL
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbw-SKQwTzYxMbQT_ocsPYxsvI1uUAGyoVI06MI8bXRa2Dm1c6wENs_1btbd7-OwIMNf8w/exec";
 
-let MEMBERS = [];   // Sheet থেকে ডেটা লোড হবে
+let MEMBERS = [];
 
-// মিল বেশি = ভালো কার্ড
 const TIERS = [
   [150,"লেজেন্ডারি","linear-gradient(135deg,#fff3b0,#f5c542,#ff9f1c,#fff3b0)"],
   [100,"এপিক","linear-gradient(135deg,#f0e4ff,#b388ff,#7c4dff)"],
@@ -74,9 +81,15 @@ const TIERS = [
 ];
 </script>
 
-<!-- Loading overlay -->
+<!-- Loading Overlay (নতুন ডিজাইন) -->
 <div id="load" class="hide">
-  <div class="collage" id="collage"></div>
+  <!-- ওপেনিং ছবি (নাম images/opening.jpg হতে হবে) -->
+  <img src="images/opening.jpg" class="opening-pic" alt="Opening" onerror="this.style.display='none'">
+  
+  <!-- ওপেনিং টেক্সট -->
+  <div class="opening-text">La_familia_de_seis_hermanos</div>
+  
+  <!-- প্রোগ্রেস বার -->
   <div class="bar"><i id="bar"></i></div>
   <div id="pct">0%</div>
 </div>
@@ -134,47 +147,36 @@ function show(id) {
   ["s-login","s-dash","s-others"].forEach(x => $("#" + x).classList.toggle("hide", x !== id));
 }
 
-// ---------- Google Sheet থেকে ডেটা লোড ----------
 async function loadMembers() {
   try {
     const res = await fetch(SHEET_API_URL);
     const data = await res.json();
-
     const isYes = v => {
       const s = String(v || "").trim().toLowerCase();
       return s === "হ্যাঁ" || s === "yes" || s === "true" || s === "1";
     };
-
     MEMBERS = data.map(row => {
-      // ছবির পাথ
       let img = String(row["ছবি"] || "").trim();
-      if (img && !img.startsWith("http") && !img.startsWith("images/")) {
-        img = "images/" + img;
-      }
-
+      if (img && !img.startsWith("http") && !img.startsWith("images/")) img = "images/" + img;
       return {
-        id:      String(row["id"] || "").trim(),
-        name:    String(row["নাম"] || "").trim(),
-        dep:     Number(row["জমা"]) || 0,
-        bazar:   Number(row["বাজার"]) || 0,
-        rent:    Number(row["বাসা"]) || 0,
-        wifi:    Number(row["ওয়াইফাই"]) || 0,
-        khala:   Number(row["খালা"]) || 0,
+        id: String(row["id"] || "").trim(),
+        name: String(row["নাম"] || "").trim(),
+        dep: Number(row["জমা"]) || 0,
+        bazar: Number(row["বাজার"]) || 0,
+        rent: Number(row["বাসা"]) || 0,
+        wifi: Number(row["ওয়াইফাই"]) || 0,
+        khala: Number(row["খালা"]) || 0,
         service: Number(row["সার্ভিস"]) || 0,
-        bill:    Number(row["কারেন্ট"]) || 0,
-        meals:   Number(row["মিল"]) || 0,
-        img:     img,
-        off:     isYes(row["unavailable"]),
-        admin:   isYes(row["এডমিন"])
+        bill: Number(row["কারেন্ট"]) || 0,
+        meals: Number(row["মিল"]) || 0,
+        img: img,
+        off: isYes(row["unavailable"]),
+        admin: isYes(row["এডমিন"])
       };
     }).filter(m => m.id);
-
-  } catch (e) {
-    console.error("Sheet load failed:", e);
-  }
+  } catch (e) { console.error("Sheet load failed:", e); }
 }
 
-// ---------- Card ----------
 function card(m) {
   const t = tierOf(m.meals), r = rate();
   const S = [["dep","জমা"],["bazar","বাজার"],["rent","বাসা"],["wifi","ওয়াইফাই"],
@@ -191,13 +193,9 @@ function card(m) {
   </div>`;
 }
 
-// ---------- Loading ----------
 function runLoad(done) {
-  const load = $("#load"), bar = $("#bar"), pct = $("#pct"), col = $("#collage");
-  const emojis = ["⚽","🍛","🎮","🏆","🔥"];
-  const n = 3;
-  col.innerHTML = [...Array(n)].map((_, i) =>
-    `<div class="tile" style="animation-delay:${i * .15}s">${pick(emojis)}</div>`).join("");
+  const load = $("#load"), bar = $("#bar"), pct = $("#pct");
+  // ইমোজি কোড বাদ দেওয়া হয়েছে, এখন শুধু ছবি আর টেক্সট আসবে
   if (CFG.SOUNDS.length) { const f = $("#fx"); f.src = pick(CFG.SOUNDS); f.play().catch(() => {}); }
   load.classList.remove("hide");
   let p = 0;
@@ -207,22 +205,19 @@ function runLoad(done) {
     pct.textContent = p + "%";
     if (p >= 100) {
       clearInterval(timer);
-      setTimeout(() => { load.classList.add("hide"); done(); }, 250);
+      setTimeout(() => { load.classList.add("hide"); done(); }, 300);
     }
   }, 40);
 }
 
-// ---------- Login ----------
 async function login() {
   $("#err").textContent = "লোড হচ্ছে...";
-  await loadMembers();                       // Sheet থেকে টানি
+  await loadMembers();
   const v = $("#idIn").value.trim();
   const m = MEMBERS.find(x => x.id === v);
   
   if (!v.startsWith("262-") || !m) {
-    $("#err").textContent = MEMBERS.length === 0
-      ? "ডেটা লোড হয়নি — Sheet URL বা হেডার চেক করো"
-      : "ID ভুল হইছে মামু 😅";
+    $("#err").textContent = MEMBERS.length === 0 ? "ডেটা লোড হয়নি — Sheet URL চেক করো" : "ID ভুল হইছে মামু 😅";
     return;
   }
   
@@ -231,13 +226,8 @@ async function login() {
   runLoad(() => { me = m; $("#idIn").value = ""; show("s-dash"); renderDash(); });
 }
 
-function logout() {
-  me = null;
-  $("#bg").pause();
-  show("s-login");
-}
+function logout() { me = null; $("#bg").pause(); show("s-login"); }
 
-// ---------- Dashboard ----------
 function renderDash() {
   if (!me) return;
   $("#hello").textContent = `স্বাগতম, ${me.name}${me.admin ? " (এডমিন)" : ""}`;
@@ -249,7 +239,6 @@ function renderDash() {
 
 setInterval(() => { if (me && !$("#s-dash").classList.contains("hide")) renderDash(); }, 5000);
 
-// ---------- Other profiles ----------
 function showOthers() {
   $("#gridAll").innerHTML = MEMBERS.map((m, i) =>
     `<div class="clickable" onclick="openOther(${i})">${card(m)}</div>`).join("");
