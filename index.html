@@ -55,22 +55,15 @@ button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
 <!-- ========== CONFIG ========== -->
 <script>
 const CFG = {
-  IMAGES: [],           // ← খালি: লোডিংয়ে ছবি আসবে না, শুধু ইমোজি
-  SOUNDS: [],           // ← MP3 আপলোড করলে: ["sounds/1.mp3"]
-  BG_MUSIC: ""          // ← MP3 আপলোড করলে: "music/bg.mp3"
+  IMAGES: [],           // ← লোডিং ছবির জন্য (এখন খালি, চাইলে লিংক দিতে পারো)
+  SOUNDS: [],           // ← আওয়াজের জন্য: ["sounds/1.mp3"]
+  BG_MUSIC: ""          // ← গানের জন্য: "music/bg.mp3"
 };
 
-// ========== MEMBERS ==========
-// dep=জমা, bazar=বাজার, rent=বাসা ভাড়া, wifi=ওয়াইফাই, khala=খালা বিল,
-// service=সার্ভিস চার্জ, bill=কারেন্ট বিল, meals=মোট মিল, off=unavailable
-const MEMBERS = [
-  {id:"262-11-206", name:"গুরু",    dep:2500,bazar:1800,rent:1200,wifi:300,khala:200,service:100,bill:250,meals:58, img:"images/guru.jpg",   off:false},
-  {id:"262-35-478", name:"লালন",    dep:2400,bazar:2100,rent:1200,wifi:300,khala:200,service:100,bill:240,meals:72, img:"images/lalon.jpg",  off:false},
-  {id:"262-35-012", name:"আকাশ",    dep:2000,bazar:1500,rent:1200,wifi:300,khala:200,service:100,bill:220,meals:46, img:"images/akash.jpg",  off:false},
-  {id:"262-35-433", name:"প্রান্ত", dep:2600,bazar:2300,rent:1200,wifi:300,khala:200,service:100,bill:260,meals:95, img:"images/pranto.jpg", off:false},
-  {id:"262-35-473", name:"সামিউল",  dep:2200,bazar:1900,rent:1200,wifi:300,khala:200,service:100,bill:230,meals:110,img:"images/samiul.jpg", off:false},
-  {id:"262-35-197", name:"তামীম",   dep:3000,bazar:2800,rent:1200,wifi:300,khala:200,service:100,bill:280,meals:160,img:"images/tamim.jpg",  off:false, admin:true}
-];
+// 🔗 তোমার Apps Script Web App URL
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbw-SKQwTzYxMbQT_ocsPYxsvI1uUAGyoVI06MI8bXRa2Dm1c6wENs_1btbd7-OwIMNf8w/exec";
+
+let MEMBERS = [];   // Sheet থেকে ডেটা লোড হবে
 
 // মিল বেশি = ভালো কার্ড
 const TIERS = [
@@ -132,13 +125,53 @@ const TIERS = [
 const $ = s => document.querySelector(s);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const tierOf = m => TIERS.find(t => m >= t[0]);
-const tot = k => MEMBERS.reduce((s, m) => s + m[k], 0);
+const tot = k => MEMBERS.reduce((s, m) => s + Number(m[k] || 0), 0);
 const rate = () => { const meals = tot("meals"); return meals ? tot("bazar") / meals : 0; };
 const money = n => "৳" + Math.round(n).toLocaleString("bn-BD");
 let me = null;
 
 function show(id) {
   ["s-login","s-dash","s-others"].forEach(x => $("#" + x).classList.toggle("hide", x !== id));
+}
+
+// ---------- Google Sheet থেকে ডেটা লোড ----------
+async function loadMembers() {
+  try {
+    const res = await fetch(SHEET_API_URL);
+    const data = await res.json();
+
+    const isYes = v => {
+      const s = String(v || "").trim().toLowerCase();
+      return s === "হ্যাঁ" || s === "yes" || s === "true" || s === "1";
+    };
+
+    MEMBERS = data.map(row => {
+      // ছবির পাথ
+      let img = String(row["ছবি"] || "").trim();
+      if (img && !img.startsWith("http") && !img.startsWith("images/")) {
+        img = "images/" + img;
+      }
+
+      return {
+        id:      String(row["id"] || "").trim(),
+        name:    String(row["নাম"] || "").trim(),
+        dep:     Number(row["জমা"]) || 0,
+        bazar:   Number(row["বাজার"]) || 0,
+        rent:    Number(row["বাসা"]) || 0,
+        wifi:    Number(row["ওয়াইফাই"]) || 0,
+        khala:   Number(row["খালা"]) || 0,
+        service: Number(row["সার্ভিস"]) || 0,
+        bill:    Number(row["কারেন্ট"]) || 0,
+        meals:   Number(row["মিল"]) || 0,
+        img:     img,
+        off:     isYes(row["unavailable"]),
+        admin:   isYes(row["এডমিন"])
+      };
+    }).filter(m => m.id);
+
+  } catch (e) {
+    console.error("Sheet load failed:", e);
+  }
 }
 
 // ---------- Card ----------
@@ -158,17 +191,13 @@ function card(m) {
   </div>`;
 }
 
-// ---------- Loading (শুধু ইমোজি, ছবি না) ----------
+// ---------- Loading ----------
 function runLoad(done) {
   const load = $("#load"), bar = $("#bar"), pct = $("#pct"), col = $("#collage");
   const emojis = ["⚽","🍛","🎮","🏆","🔥"];
-  // CFG.IMAGES খালি হলে শুধু ইমোজি; ভরা থাকলে ছবি
-  const n = CFG.IMAGES.length ? Math.min(3, Math.max(2, CFG.IMAGES.length)) : 3;
-  const chosen = [...Array(n)].map(() => CFG.IMAGES.length
-    ? CFG.IMAGES[Math.floor(Math.random() * CFG.IMAGES.length)] : null);
-  col.innerHTML = chosen.map((src, i) => src
-    ? `<div class="tile" style="background-image:url('${src}');animation-delay:${i * .15}s"></div>`
-    : `<div class="tile" style="animation-delay:${i * .15}s">${pick(emojis)}</div>`).join("");
+  const n = 3;
+  col.innerHTML = [...Array(n)].map((_, i) =>
+    `<div class="tile" style="animation-delay:${i * .15}s">${pick(emojis)}</div>`).join("");
   if (CFG.SOUNDS.length) { const f = $("#fx"); f.src = pick(CFG.SOUNDS); f.play().catch(() => {}); }
   load.classList.remove("hide");
   let p = 0;
@@ -184,10 +213,19 @@ function runLoad(done) {
 }
 
 // ---------- Login ----------
-function login() {
+async function login() {
+  $("#err").textContent = "লোড হচ্ছে...";
+  await loadMembers();                       // Sheet থেকে টানি
   const v = $("#idIn").value.trim();
   const m = MEMBERS.find(x => x.id === v);
-  if (!v.startsWith("262-") || !m) { $("#err").textContent = "ID ভুল হইছে মামু 😅"; return; }
+  
+  if (!v.startsWith("262-") || !m) {
+    $("#err").textContent = MEMBERS.length === 0
+      ? "ডেটা লোড হয়নি — Sheet URL বা হেডার চেক করো"
+      : "ID ভুল হইছে মামু 😅";
+    return;
+  }
+  
   $("#err").textContent = "";
   if (CFG.BG_MUSIC) { const a = $("#bg"); a.src = CFG.BG_MUSIC; a.play().catch(() => {}); }
   runLoad(() => { me = m; $("#idIn").value = ""; show("s-dash"); renderDash(); });
