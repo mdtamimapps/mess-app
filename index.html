@@ -25,10 +25,11 @@ button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
 .meta{display:flex;justify-content:center;gap:16px;color:#8b93a7;font-size:.85rem;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;justify-items:center}
 
-/* ওপেনিং স্ক্রিন */
+/* ========== ওপেনিং স্ক্রিন (ছবি বড় করা হয়েছে) ========== */
 #load{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,#141b2d,#070a12);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;gap:20px;overflow:hidden}
-.opening-pic{width:130px;height:130px;border-radius:50%;object-fit:cover;border:3px solid #f5c542;box-shadow:0 0 20px rgba(245,197,66,0.6);animation:glowPulse 2s infinite alternate, pop .8s ease both}
-@keyframes glowPulse{0%{box-shadow:0 0 10px rgba(245,197,66,0.4)}100%{box-shadow:0 0 30px rgba(245,197,66,0.9)}}
+/* এখানে 130px থেকে 200px করা হয়েছে */
+.opening-pic{width:200px;height:200px;border-radius:50%;object-fit:cover;border:4px solid #f5c542;box-shadow:0 0 20px rgba(245,197,66,0.6);animation:glowPulse 2s infinite alternate, pop .8s ease both}
+@keyframes glowPulse{0%{box-shadow:0 0 10px rgba(245,197,66,0.4)}100%{box-shadow:0 0 40px rgba(245,197,66,0.9)}}
 .opening-text{font-family:'Cinzel', serif;font-size:1.4rem;color:#f5c542;text-align:center;letter-spacing:2px;text-shadow:0 0 10px rgba(245,197,66,0.5);animation:slideUpFade 1.5s ease-out;padding:0 20px;line-height:1.5}
 @keyframes slideUpFade{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -72,16 +73,20 @@ tr:nth-child(even){background:#1c254033}
 <body>
 
 <script>
-const CFG = { IMAGES: [], SOUNDS: [], BG_MUSIC: "" };
-// 🔥 তোমার নতুন Apps Script URL এখানে বসানো হয়েছে
+const CFG = { 
+  IMAGES: [], 
+  SOUNDS: [], 
+  BG_MUSIC: "",
+  // 🔥 ভুল পাসওয়ার্ডের আওয়াজের লিংক এখানে দাও (sounds ফোল্ডারে wrong.mp3 থাকতে হবে)
+  ERROR_SOUND: "sounds/wrong.mp3" 
+};
+
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwZ4deJeLYuvZ0TDL5L2ufrTSOqdwYufXzO5wL5RolGRdBEGQBIA5Yglcc5I-SFxlCGaw/exec";
 
-// ID এবং নামের ম্যাপিং
 const ID_MAP = {
   "262-11-206": "Guru (Sammo)", "262-35-478": "Lalon", "262-35-012": "Akash", 
   "262-35-433": "Pranto", "262-35-473": "Samiul", "262-35-197": "Tamim"
 };
-// ছবির ম্যাপিং
 const IMG_MAP = {
   "Guru (Sammo)": "images/guru.jpg", "Lalon": "images/lalon.jpg", 
   "Akash": "images/akash.jpg", "Pranto": "images/pranto.jpg", 
@@ -217,7 +222,6 @@ async function loadData() {
     const res = await fetch(SHEET_API_URL);
     const json = await res.json();
     
-    // ১. সামারি ও মেম্বার ডেটা
     let sumRows = json.summary;
     let sumStart = sumRows.findIndex(r => r[0] === "Member");
     if (sumStart !== -1) {
@@ -237,7 +241,6 @@ async function loadData() {
       }
     }
 
-    // ২. বাজার ডেটা
     let bazarRows = json.bazar;
     let bazarStart = bazarRows.findIndex(r => r[0] === "No.");
     if (bazarStart !== -1) {
@@ -249,7 +252,6 @@ async function loadData() {
       }
     }
 
-    // ৩. বাসা ভাড়া ডেটা
     let basaRows = json.basa;
     let basaStart = basaRows.findIndex(r => r[0] === "নাম");
     if (basaStart !== -1) {
@@ -291,7 +293,6 @@ function card(m) {
 }
 
 function renderAll() {
-  // ড্যাশবোর্ড
   if (ME) {
     const m = MEMBERS.find(x => x.name === ME.name) || MEMBERS[0];
     if (m) {
@@ -302,10 +303,8 @@ function renderAll() {
     }
   }
 
-  // Members
   $("#membersGrid").innerHTML = MEMBERS.map(m => `<div class="clickable">${card(m)}</div>`).join("");
   
-  // Summary
   if (SUMMARY.totalBazar) {
     $("#sum-bazar").textContent = money(SUMMARY.totalBazar);
     $("#sum-dep").textContent = money(SUMMARY.totalDep);
@@ -320,17 +319,14 @@ function renderAll() {
     `).join("");
   }
 
-  // Meals
   $("#meals-table").innerHTML = MEMBERS.map(m => `
     <tr><td>${m.name}</td><td><b>${m.meals}</b></td><td>${money(m.mealCost)}</td></tr>
   `).join("");
 
-  // Bazar
   $("#bazar-table").innerHTML = BAZAR.map(b => `
     <tr><td>${b.no}</td><td>${b.date || '-'}</td><td>${b.item}</td><td>${b.by || '-'}</td><td>${money(b.amount)}</td></tr>
   `).join("");
 
-  // Basa Cost
   $("#basa-table").innerHTML = BASA.map(b => `
     <tr><td>${b.name}</td><td>${money(b.rent)}</td><td>${money(b.khala)}</td><td>${money(b.service)}</td><td><b>${money(b.total)}</b></td><td class="green">${money(b.paid)}</td></tr>
   `).join("");
@@ -351,8 +347,16 @@ async function login() {
   await loadData();
   const v = $("#idIn").value.trim();
   
+  // 🔥 ভুল পাসওয়ার্ড দিলে এখানে সাউন্ড বাজবে
   if (!ID_MAP[v]) {
     $("#err").textContent = "ID ভুল হইছে মামু 😅";
+    
+    // সাউন্ড প্লে করার লজিক
+    if (CFG.ERROR_SOUND) {
+      const wrongAudio = new Audio(CFG.ERROR_SOUND);
+      wrongAudio.volume = 0.5; // আওয়াজ কম-বেশি করতে চাইলে 0.1 থেকে 1.0 এর মধ্যে দাও
+      wrongAudio.play().catch(e => console.log("Audio blocked by browser", e));
+    }
     return;
   }
   
@@ -367,7 +371,6 @@ async function login() {
   });
 }
 
-// 🔥 ১৫ সেকেন্ড পর পর অটোমেটিক আপডেট
 setInterval(async () => {
   if (ME) {
     await loadData();
