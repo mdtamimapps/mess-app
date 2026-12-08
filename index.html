@@ -65,6 +65,7 @@ const CFG = {
   BG_MUSIC: ""          
 };
 
+// 🔗 তোমার Apps Script URL
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbw-SKQwTzYxMbQT_ocsPYxsvI1uUAGyoVI06MI8bXRa2Dm1c6wENs_1btbd7-OwIMNf8w/exec";
 
 let MEMBERS = [];   
@@ -101,7 +102,7 @@ const TIERS = [
     <div class="panel rate">
       <div>বর্তমান মিল রেট</div>
       <div class="big" id="rate"></div>
-      <div class="live">লাইভ আপডেট</div>
+      <div class="live">লাইভ আপডেট চালু আছে</div>
       <div class="meta" id="totals"></div>
     </div>
     <div class="panel" id="myCard" style="display:flex;justify-content:center"></div>
@@ -146,7 +147,6 @@ async function loadMembers() {
       let img = String(get(row, "ছবি", "img") || "").trim();
       if (img && !img.startsWith("http") && !img.startsWith("images/")) img = "images/" + img;
       
-      // দাম ও কার্ড চেক করা
       let cTier = String(get(row, "কার্ড", "tier") || "").trim();
       let cPrice = get(row, "দাম", "price");
       cPrice = (cPrice !== "" && cPrice !== undefined && cPrice !== null) ? Number(cPrice) : null;
@@ -179,7 +179,6 @@ function card(m) {
   let tierName = m.customTier || autoT[1];
   let tierBg = autoT[2];
   
-  // যদি শিটে সঠিক নাম লেখা থাকে, তবে সেই কালার নেবে
   if (m.customTier.includes("লেজেন্ডারি") || m.customTier.toLowerCase() === "legendary") { tierName = "লেজেন্ডারি"; tierBg = TIERS[0][2]; }
   else if (m.customTier.includes("এপিক") || m.customTier.toLowerCase() === "epic") { tierName = "এপিক"; tierBg = TIERS[1][2]; }
   else if (m.customTier.includes("রেয়ার") || m.customTier.toLowerCase() === "rare") { tierName = "রেয়ার"; tierBg = TIERS[2][2]; }
@@ -246,7 +245,14 @@ function renderDash() {
   $("#myCard").innerHTML = card(me);
 }
 
-setInterval(() => { if (me && !$("#s-dash").classList.contains("hide")) renderDash(); }, 5000);
+// 🔥 এখানেই মূল পরিবর্তন: প্রতি ১৫ সেকেন্ডে শিট থেকে নতুন ডেটা লোড হবে
+setInterval(async () => {
+  if (me && !$("#s-dash").classList.contains("hide")) {
+    await loadMembers(); // নতুন ডেটা আনলোড
+    me = MEMBERS.find(x => x.id === me.id) || me; // নিজের কার্ড আপডেট
+    renderDash(); // স্ক্রিনে দেখাও
+  }
+}, 15000);
 
 function showOthers() {
   $("#gridAll").innerHTML = MEMBERS.map((m, i) =>
