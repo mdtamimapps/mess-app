@@ -314,13 +314,12 @@ function toggleMusic() {
   const btn = $("#musicBtn");
   
   if (isMusicPlaying) {
-    // গান বন্ধ করা (সোর্স খালি করে দিলে বন্ধ হয়ে যাবে)
-    iframe.src = "";
+    iframe.src = ""; // গান বন্ধ
     isMusicPlaying = false;
     btn.innerHTML = "🎵 মিউজিক চালু করুন";
   } else {
-    // গান চালু করা (তোমার দেওয়া এমবেড লিংকটি এখানে বসানো হলো)
-    iframe.src = "https://www.youtube.com/embed/q6e_b0NERCA?si=d0jfRIrlVn892jEX&autoplay=1&controls=0";
+    // 🔥 এখানে CFG থেকে অটোমেটিক আইডি নিয়ে গান বাজাবে
+    iframe.src = `https://www.youtube.com/embed/${CFG.YOUTUBE_VIDEO_ID}?autoplay=1&controls=0`;
     isMusicPlaying = true;
     btn.innerHTML = "⏸️ মিউজিক বন্ধ করুন";
   }
