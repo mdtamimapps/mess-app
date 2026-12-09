@@ -87,7 +87,6 @@ const CFG = {
   ERROR_SOUND: "sounds/wrong.mp3",
   SUCCESS_SOUND: "banega_first_5_sec.mp3",
   
-  // 🔥 ৪৭টা ছবির লিস্ট বসানো হলো
   GALLERY_IMAGES: [
     "gallery/1.jpg", "gallery/2.jpg", "gallery/3.jpg", "gallery/4.jpg", "gallery/5.jpg",
     "gallery/6.jpg", "gallery/7.jpg", "gallery/8.jpg", "gallery/9.jpg", "gallery/10.jpg",
@@ -100,13 +99,10 @@ const CFG = {
     "gallery/41.jpg", "gallery/42.jpg", "gallery/43.jpg", "gallery/44.jpg", "gallery/45.jpg",
     "gallery/46.jpg", "gallery/47.jpg"
   ], 
-  
-  // 🔥 মিউজিকের নাম আপডেট করা হলো
   GALLERY_MUSIC: "music.mp3", 
   GALLERY_DELAY: 3000 
 };
 
-// 🔥 তোমার Apps Script URL
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbysDr4cuD104SAUzl19urdFx1OFbyys4YzQlooSuWyrSHcg_KBWM8qW2plOkQI58Svrfw/exec";
 
 const ID_MAP = {
@@ -263,7 +259,8 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 <audio id="bg" loop></audio>
 <audio id="fx"></audio>
-<audio id="gallery-audio" loop></audio>
+<!-- 🔥 এখানে সরাসরি music.mp3 বসানো হয়েছে -->
+<audio id="gallery-audio" src="music.mp3" loop playsinline></audio>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -486,16 +483,17 @@ function startGallery() {
   if (CFG.GALLERY_IMAGES.length === 0) return;
   
   const audio = $("#gallery-audio");
-  if (audio.src === "" && CFG.GALLERY_MUSIC) {
-    audio.src = CFG.GALLERY_MUSIC;
-    audio.volume = 0.5;
-  }
+  audio.volume = 0.5;
   
-  if (!isGalleryPlaying) {
-    audio.play().catch(e => console.log("Audio blocked", e));
+  // অডিও প্লে করার ট্রাই করবে
+  audio.play().then(() => {
     isGalleryPlaying = true;
     $("#playPauseBtn").textContent = "⏸";
-  }
+  }).catch(e => {
+    console.log("Autoplay blocked by browser", e);
+    isGalleryPlaying = false;
+    $("#playPauseBtn").textContent = "▶"; // ব্রাউজার ব্লক করলে Play বাটন দেখাবে
+  });
   
   showGalleryImage();
   if (galleryInterval) clearInterval(galleryInterval);
