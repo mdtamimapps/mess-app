@@ -109,7 +109,8 @@ const CFG = {
     "gallery/41.jpg", "gallery/42.jpg", "gallery/43.jpg", "gallery/44.jpg", "gallery/45.jpg",
     "gallery/46.jpg", "gallery/47.jpg"
   ], 
-  GALLERY_MUSIC: "music.mp3", 
+  // 🔥 পাথ চেঞ্জ করে music ফোল্ডারে নেওয়া হলো
+  GALLERY_MUSIC: "music/music.mp3", 
   GALLERY_DELAY: 3000 
 };
 
@@ -255,7 +256,7 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
       <img id="gallery-img" class="gallery-img" src="" alt="Gallery Image" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'300\'><rect width=\'400\' height=\'300\' fill=\'%23141b2d\'/><text x=\'50%\' y=\'50%\' fill=\'%23f5c542\' font-size=\'20\' text-anchor=\'middle\'>No Image Found</text></svg>'">
     </div>
     
-    <!-- 🔥 নতুন মিউজিক কন্ট্রোল বাটন -->
+    <!-- 🔥 মিউজিক কন্ট্রোল বাটন -->
     <button class="music-toggle-btn" id="musicBtn" onclick="toggleMusic()">
       🎵 মিউজিক চালু করুন
     </button>
@@ -270,7 +271,8 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 <audio id="bg" loop></audio>
 <audio id="fx"></audio>
-<audio id="gallery-audio" src="music.mp3" loop preload="auto"></audio>
+<!-- 🔥 অডিও সোর্স আপডেট করা হলো -->
+<audio id="gallery-audio" src="music/music.mp3" loop preload="auto"></audio>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -295,7 +297,7 @@ function navTo(id) {
   }
 }
 
-// 🔥 মিউজিক টগল করার ফাংশন
+// 🔥 মিউজিক টগল করার ফাংশন (আরো শক্তিশালী করা হলো)
 function toggleMusic() {
   const audio = $("#gallery-audio");
   const btn = $("#musicBtn");
@@ -305,6 +307,7 @@ function toggleMusic() {
     isMusicPlaying = false;
     btn.innerHTML = "🎵 মিউজিক চালু করুন";
   } else {
+    audio.load(); // ফাইল রিলোড করে নেবে
     audio.volume = 0.8; 
     let playPromise = audio.play();
     
@@ -314,14 +317,13 @@ function toggleMusic() {
         btn.innerHTML = "⏸️ মিউজিক বন্ধ করুন";
       }).catch(error => {
         console.error("Play failed:", error);
-        alert("দুঃখিত, মিউজিক ফাইলটি লোড হতে সমস্যা হচ্ছে বা ফোনে সাপোর্ট করছে না।");
+        alert("দুঃখিত! মিউজিকটি বাজানো যাচ্ছে না।\nসম্ভাব্য কারণ:\n১. ইন্টারনেট স্লো\n২. গানটির ফাইল ফরম্যাট মোবাইলে সাপোর্ট করছে না।");
       });
     }
   }
 }
 
 async function loadData() {
-  // ... (তোমার আগের ডেটা লোড করার কোড একই আছে)
   try {
     const res = await fetch(SHEET_API_URL);
     const json = await res.json();
@@ -414,8 +416,6 @@ async function loadData() {
     renderAll();
   } catch (e) { console.error("Load failed:", e); }
 }
-
-// ... (card, renderAll ফাংশনগুলো আগের মতোই আছে, আমি শুধু নিচের গ্যালারি অংশটা বদলেছি)
 
 function card(m) {
   const autoT = tierOf(m.meals);
