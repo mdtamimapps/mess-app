@@ -259,8 +259,7 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 <audio id="bg" loop></audio>
 <audio id="fx"></audio>
-<!-- 🔥 এখানে সরাসরি music.mp3 বসানো হয়েছে -->
-<audio id="gallery-audio" src="music.mp3" loop playsinline></audio>
+<audio id="gallery-audio" src="music.mp3" loop playsinline preload="auto"></audio>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -485,15 +484,19 @@ function startGallery() {
   const audio = $("#gallery-audio");
   audio.volume = 0.5;
   
-  // অডিও প্লে করার ট্রাই করবে
-  audio.play().then(() => {
-    isGalleryPlaying = true;
-    $("#playPauseBtn").textContent = "⏸";
-  }).catch(e => {
-    console.log("Autoplay blocked by browser", e);
-    isGalleryPlaying = false;
-    $("#playPauseBtn").textContent = "▶"; // ব্রাউজার ব্লক করলে Play বাটন দেখাবে
-  });
+  // 🔊 ব্রাউজারের অডিও পলিসি বাইপাস করার জন্য সরাসরি প্লে
+  let playPromise = audio.play();
+  
+  if (playPromise !== undefined) {
+    playPromise.then(() => {
+      isGalleryPlaying = true;
+      $("#playPauseBtn").textContent = "⏸";
+    }).catch(e => {
+      console.log("Autoplay blocked:", e);
+      isGalleryPlaying = false;
+      $("#playPauseBtn").textContent = "▶";
+    });
+  }
   
   showGalleryImage();
   if (galleryInterval) clearInterval(galleryInterval);
@@ -572,6 +575,15 @@ function runLoad(done) {
 }
 
 async function login() {
+  // 🔥 অডিও আনলক ট্রিক (ব্রাউজারকে বোঝানো হচ্ছে যে ইউজার ক্লিক করেছে)
+  const audio = $("#gallery-audio");
+  audio.volume = 0; // আওয়াজ ছাড়া লোড করবো
+  audio.play().then(() => {
+    audio.pause(); // সাথে সাথে পজ করে দেবো
+    audio.currentTime = 0;
+    audio.volume = 0.5; // আবার ভলিউম ঠিক করে দেবো
+  }).catch(e => console.log("Audio context unlock attempted"));
+
   $("#err").textContent = "লোড হচ্ছে...";
   await loadData();
   const v = $("#idIn").value.trim();
