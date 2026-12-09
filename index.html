@@ -27,10 +27,8 @@ button.ghost{background:#1c2540;color:#f1f3f8;border:1px solid #2a3556}
 
 /* ========== ওপেনিং স্ক্রিন ========== */
 #load{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,#141b2d,#070a12);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;gap:20px;overflow:hidden}
-/* ছবি চারকোনা (Rounded Square) */
 .opening-pic{width:200px;height:200px;border-radius:20px;object-fit:cover;border:4px solid #f5c542;box-shadow:0 0 20px rgba(245,197,66,0.6);animation:glowPulse 2s infinite alternate, pop .8s ease both}
 @keyframes glowPulse{0%{box-shadow:0 0 10px rgba(245,197,66,0.4)}100%{box-shadow:0 0 40px rgba(245,197,66,0.9)}}
-/* লেখা যাতে ফোনের কর্নারে না কাটে */
 .opening-text{font-family:'Cinzel', serif;font-size:clamp(1rem, 5vw, 1.4rem);color:#f5c542;text-align:center;letter-spacing:1px;text-shadow:0 0 10px rgba(245,197,66,0.5);animation:slideUpFade 1.5s ease-out;padding:0 15px;line-height:1.5;word-wrap:break-word;}
 @keyframes slideUpFade{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -77,7 +75,6 @@ tr:nth-child(even){background:#1c254033}
 const CFG = { 
   IMAGES: [], SOUNDS: [], BG_MUSIC: "",
   ERROR_SOUND: "sounds/wrong.mp3",
-  // 🔥 সঠিক পাসওয়ার্ড দিলে এই সাউন্ডটা বাজবে (তোমার আপলোড করা ফাইলের নাম)
   SUCCESS_SOUND: "banega_first_5_sec.mp3" 
 };
 
@@ -104,6 +101,8 @@ let MEMBERS = [];
 let SUMMARY = {};
 let BAZAR = [];
 let BASA = [];
+let MEAL_HEADERS = [];
+let DAILY_MEALS = [];
 let ME = null;
 
 const money = n => "৳" + Number(n || 0).toLocaleString("bn-BD", { maximumFractionDigits: 2 });
@@ -172,12 +171,13 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
     </div>
   </section>
 
+  <!-- 🔥 মিল পেজে এখন পুরো টেবিল আসবে -->
   <section id="s-meals" class="hide">
     <h1>ডেইলি মিল (Meals)</h1>
     <div class="table-wrap" style="margin-top:14px;">
       <table>
-        <thead><tr><th>নাম</th><th>মোট মিল</th><th>মিল খরচ</th></tr></thead>
-        <tbody id="meals-table"></tbody>
+        <thead id="meals-thead"></thead>
+        <tbody id="meals-tbody"></tbody>
       </table>
     </div>
   </section>
@@ -221,6 +221,7 @@ async function loadData() {
     const res = await fetch(SHEET_API_URL);
     const json = await res.json();
     
+    // ১. সামারি ডেটা
     let sumRows = json.summary;
     let sumStart = sumRows.findIndex(r => r[0] === "Member");
     if (sumStart !== -1) {
@@ -243,6 +244,26 @@ async function loadData() {
       }
     }
 
+    // ২. ডেইলি মিল ডেটা (পুরো টেবিল)
+    let mealRows = json.meals;
+    let mStart = mealRows.findIndex(r => r[0] === "Name");
+    MEAL_HEADERS = [];
+    DAILY_MEALS = [];
+    if (mStart !== -1) {
+      let rawHeaders = mealRows[mStart];
+      for (let i = 0; i < rawHeaders.length; i++) {
+        if (rawHeaders[i] !== "") MEAL_HEADERS.push({ name: rawHeaders[i], colIdx: i });
+      }
+      for (let i = mStart + 1; i < mealRows.length; i++) {
+        if (!mealRows[i][0]) continue;
+        let rowData = [];
+        MEAL_HEADERS.forEach(h => rowData.push(mealRows[i][h.colIdx]));
+        DAILY_MEALS.push(rowData);
+        if (mealRows[i][0] === "TOTAL") break;
+      }
+    }
+
+    // ৩. বাজার ডেটা
     let bazarRows = json.bazar;
     let bazarStart = bazarRows.findIndex(r => r[0] === "No.");
     if (bazarStart !== -1) {
@@ -254,6 +275,7 @@ async function loadData() {
       }
     }
 
+    // ৪. বাসা ভাড়া ডেটা
     let basaRows = json.basa;
     let basaStart = basaRows.findIndex(r => r[0] === "নাম");
     if (basaStart !== -1) {
@@ -262,14 +284,9 @@ async function loadData() {
         if (basaRows[i][0] === "মোট") break;
         if (basaRows[i][0]) {
           BASA.push({ 
-            name: basaRows[i][0], 
-            rent: basaRows[i][1], 
-            khala: basaRows[i][2], 
-            service: basaRows[i][3], 
-            electricity: basaRows[i][4], 
-            wifi: basaRows[i][5], 
-            total: basaRows[i][6], 
-            paid: basaRows[i][7] || 0 
+            name: basaRows[i][0], rent: basaRows[i][1], khala: basaRows[i][2], 
+            service: basaRows[i][3], electricity: basaRows[i][4], wifi: basaRows[i][5], 
+            total: basaRows[i][6], paid: basaRows[i][7] || 0 
           });
         }
       }
@@ -330,9 +347,30 @@ function renderAll() {
     `).join("");
   }
 
-  $("#meals-table").innerHTML = MEMBERS.map(m => `
-    <tr><td>${m.name}</td><td><b>${m.meals}</b></td><td>${money(m.mealCost)}</td></tr>
-  `).join("");
+  // 🔥 ডেইলি মিল টেবিল রেন্ডার
+  if (MEAL_HEADERS.length > 0) {
+    let theadHtml = "<tr>";
+    MEAL_HEADERS.forEach(h => theadHtml += `<th>${h.name}</th>`);
+    theadHtml += "</tr>";
+    $("#meals-thead").innerHTML = theadHtml;
+
+    let tbodyHtml = "";
+    DAILY_MEALS.forEach(row => {
+      let isTotal = row[0] === "TOTAL";
+      let trStyle = isTotal ? 'style="background:#2a3556;color:#f5c542;font-weight:bold;"' : '';
+      tbodyHtml += `<tr ${trStyle}>`;
+      row.forEach((cell, idx) => {
+        let val = cell;
+        if (typeof cell === "number") {
+          if (idx === row.length - 1) val = money(cell); // মিল খরচ
+          else if (idx !== 0) val = cell.toFixed(1); // দিনের হিসাব
+        }
+        tbodyHtml += `<td>${val || ""}</td>`;
+      });
+      tbodyHtml += "</tr>";
+    });
+    $("#meals-tbody").innerHTML = tbodyHtml;
+  }
 
   $("#bazar-table").innerHTML = BAZAR.map(b => `
     <tr><td>${b.no}</td><td>${b.date || '-'}</td><td>${b.item}</td><td>${b.by || '-'}</td><td>${money(b.amount)}</td></tr>
@@ -367,10 +405,8 @@ async function login() {
   await loadData();
   const v = $("#idIn").value.trim();
   
-  // ভুল পাসওয়ার্ড দিলে
   if (!ID_MAP[v]) {
     $("#err").textContent = "চ্যাঁচ্যাঁ_▶︎ •၊၊||၊|။||||။‌‌‌‌‌၊|• last_3_digit_only";
-    
     if (CFG.ERROR_SOUND) {
       const wrongAudio = new Audio(CFG.ERROR_SOUND);
       wrongAudio.volume = 0.5; 
@@ -382,7 +418,6 @@ async function login() {
   $("#err").textContent = "";
   ME = { id: v, name: ID_MAP[v] };
   
-  // 🔥 সঠিক পাসওয়ার্ড দিলে সাউন্ড বাজবে
   if (CFG.SUCCESS_SOUND) {
     const successAudio = new Audio(CFG.SUCCESS_SOUND);
     successAudio.volume = 0.6; 
