@@ -75,16 +75,13 @@ tr:nth-child(even){background:#1c254033}
 
 <script>
 const CFG = { 
-  IMAGES: [], 
-  SOUNDS: [], 
-  BG_MUSIC: "",
-  // 🔥 ভুল পাসওয়ার্ডের আওয়াজ
+  IMAGES: [], SOUNDS: [], BG_MUSIC: "",
   ERROR_SOUND: "sounds/wrong.mp3" 
 };
 
-const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwZ4deJeLYuvZ0TDL5L2ufrTSOqdwYufXzO5wL5RolGRdBEGQBIA5Yglcc5I-SFxlCGaw/exec";
+// 🔥 তোমার নতুন Apps Script URL এখানে বসানো হয়েছে
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzmbMzyYO_Vqi3RPsRuA-hsgOCxq3w62oa0sHTHOYJE-quiyEXwQohDGco-zbi9uvXdog/exec";
 
-// 🔥 সব জায়গায় Guru করা হয়েছে
 const ID_MAP = {
   "206": "Guru", "478": "Lalon", "012": "Akash", 
   "433": "Pranto", "473": "Samiul", "197": "Tamim"
@@ -120,7 +117,6 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
 </div>
 
 <div class="wrap">
-  <!-- ৩ ডট মেনু -->
   <div class="menu-btn hide" id="menuBtn" onclick="document.getElementById('dropdown').classList.toggle('hide')">⋮</div>
   <div class="dropdown hide" id="dropdown">
     <div onclick="navTo('s-dash')">🏠 ড্যাশবোর্ড</div>
@@ -135,7 +131,7 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
     <h1>La_familia_de_seis_hermanos</h1>
     <div class="sub">মেস ম্যানেজমেন্ট সিস্টেম</div>
     <div class="panel">
-      <input id="idIn" placeholder="ID(xxx)" autocomplete="off">
+      <input id="idIn" placeholder="ID (শেষ ৩টি সংখ্যা)" autocomplete="off">
       <button onclick="login()">প্রবেশ করো</button>
       <div class="err" id="err" style="color:#ff6b6b;text-align:center;margin-top:8px"></div>
     </div>
@@ -199,7 +195,7 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
     <h1>বাসা ভাড়া ও বিল (Basa Cost)</h1>
     <div class="table-wrap" style="margin-top:14px;">
       <table>
-        <thead><tr><th>নাম</th><th>বাসা ভাড়া</th><th>খালা বিল</th><th>সার্ভিস</th><th>মোট</th><th>জমা</th></tr></thead>
+        <thead><tr><th>নাম</th><th>বাসা ভাড়া</th><th>খালা</th><th>সার্ভিস</th><th>কারেন্ট</th><th>ওয়াইফাই</th><th>মোট</th><th>জমা</th></tr></thead>
         <tbody id="basa-table"></tbody>
       </table>
     </div>
@@ -235,11 +231,9 @@ async function loadData() {
       for (let i = sumStart + 1; i < sumRows.length; i++) {
         if (sumRows[i][0] === "TOTAL") break;
         if (sumRows[i][0]) {
-          // শিটে যদি Sammo বা সাম্য থাকে, কোড সেটাকে Guru বানিয়ে নিবে
           let rawName = String(sumRows[i][0]).trim();
           let cleanName = rawName;
           if (rawName.includes("Sammo") || rawName.includes("সাম্য") || rawName.includes("Guru")) cleanName = "Guru";
-
           MEMBERS.push({
             name: cleanName, meals: sumRows[i][1], mealCost: sumRows[i][2], 
             dep: sumRows[i][3], balance: sumRows[i][4], img: IMG_MAP[cleanName] || ""
@@ -266,7 +260,16 @@ async function loadData() {
       for (let i = basaStart + 1; i < basaRows.length; i++) {
         if (basaRows[i][0] === "মোট") break;
         if (basaRows[i][0]) {
-          BASA.push({ name: basaRows[i][0], rent: basaRows[i][1], khala: basaRows[i][2], service: basaRows[i][3], total: basaRows[i][6], paid: basaRows[i][7] || 0 });
+          BASA.push({ 
+            name: basaRows[i][0], 
+            rent: basaRows[i][1], 
+            khala: basaRows[i][2], 
+            service: basaRows[i][3], 
+            electricity: basaRows[i][4], 
+            wifi: basaRows[i][5], 
+            total: basaRows[i][6], 
+            paid: basaRows[i][7] || 0 
+          });
         }
       }
     }
@@ -335,7 +338,16 @@ function renderAll() {
   `).join("");
 
   $("#basa-table").innerHTML = BASA.map(b => `
-    <tr><td>${b.name}</td><td>${money(b.rent)}</td><td>${money(b.khala)}</td><td>${money(b.service)}</td><td><b>${money(b.total)}</b></td><td class="green">${money(b.paid)}</td></tr>
+    <tr>
+      <td>${b.name}</td>
+      <td>${money(b.rent)}</td>
+      <td>${money(b.khala)}</td>
+      <td>${money(b.service)}</td>
+      <td>${money(b.electricity)}</td>
+      <td>${money(b.wifi)}</td>
+      <td><b>${money(b.total)}</b></td>
+      <td class="green">${money(b.paid)}</td>
+    </tr>
   `).join("");
 }
 
@@ -361,7 +373,7 @@ async function login() {
     if (CFG.ERROR_SOUND) {
       const wrongAudio = new Audio(CFG.ERROR_SOUND);
       wrongAudio.volume = 0.5; 
-      wrongAudio.play().catch(e => console.log("Audio blocked by browser", e));
+      wrongAudio.play().catch(e => console.log("Audio blocked", e));
     }
     return;
   }
@@ -377,12 +389,7 @@ async function login() {
   });
 }
 
-setInterval(async () => {
-  if (ME) {
-    await loadData();
-  }
-}, 15000);
-
+setInterval(async () => { if (ME) await loadData(); }, 15000);
 $("#idIn").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 </script>
 </body>
