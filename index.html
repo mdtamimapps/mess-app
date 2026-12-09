@@ -76,10 +76,11 @@ tr:nth-child(even){background:#1c254033}
 <script>
 const CFG = { 
   IMAGES: [], SOUNDS: [], BG_MUSIC: "",
-  ERROR_SOUND: "sounds/wrong.mp3" 
+  ERROR_SOUND: "sounds/wrong.mp3",
+  // 🔥 সঠিক পাসওয়ার্ড দিলে এই সাউন্ডটা বাজবে (তোমার আপলোড করা ফাইলের নাম)
+  SUCCESS_SOUND: "banega_first_5_sec.mp3" 
 };
 
-// 🔥 তোমার নতুন Apps Script URL এখানে বসানো হয়েছে
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzmbMzyYO_Vqi3RPsRuA-hsgOCxq3w62oa0sHTHOYJE-quiyEXwQohDGco-zbi9uvXdog/exec";
 
 const ID_MAP = {
@@ -366,7 +367,7 @@ async function login() {
   await loadData();
   const v = $("#idIn").value.trim();
   
-  // 🔥 ভুল পাসওয়ার্ড দিলে সাউন্ড বাজবে
+  // ভুল পাসওয়ার্ড দিলে
   if (!ID_MAP[v]) {
     $("#err").textContent = "চ্যাঁচ্যাঁ_▶︎ •၊၊||၊|။||||။‌‌‌‌‌၊|• last_3_digit_only";
     
@@ -380,6 +381,13 @@ async function login() {
   
   $("#err").textContent = "";
   ME = { id: v, name: ID_MAP[v] };
+  
+  // 🔥 সঠিক পাসওয়ার্ড দিলে সাউন্ড বাজবে
+  if (CFG.SUCCESS_SOUND) {
+    const successAudio = new Audio(CFG.SUCCESS_SOUND);
+    successAudio.volume = 0.6; 
+    successAudio.play().catch(e => console.log("Audio blocked", e));
+  }
   
   runLoad(() => { 
     $("#idIn").value = ""; 
