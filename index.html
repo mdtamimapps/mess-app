@@ -85,13 +85,20 @@ tr:nth-child(even){background:#1c254033}
   transition: transform 0.2s;
 }
 .music-toggle-btn:active { transform: scale(0.95); }
+
+/* 🔥 ইউটিউব ভিডিও লুকানোর সিএসএস */
+#yt-container {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  top: -10px;
+  left: -10px;
+  opacity: 0.01;
+  pointer-events: none;
+}
 </style>
 </head>
 <body>
-
-<!-- 🔥 ইউটিউব প্লেয়ার (লুকানো) -->
-<div id="yt-player" style="position: fixed; width: 1px; height: 1px; top: -10px; left: -10px; opacity: 0.01; pointer-events: none;"></div>
-<script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
 const CFG = { 
@@ -112,7 +119,8 @@ const CFG = {
     "gallery/46.jpg", "gallery/47.jpg"
   ], 
   GALLERY_DELAY: 3000,
-  YOUTUBE_VIDEO_ID: "dy3pdj5PBdlXIFes" // 🔥 তোমার গানের ভিডিও আইডি
+  // 🔥 ভিডিও আইডি
+  YOUTUBE_VIDEO_ID: "q6e_b0NERCA" 
 };
 
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbysDr4cuD104SAUzl19urdFx1OFbyys4YzQlooSuWyrSHcg_KBWM8qW2plOkQI58Svrfw/exec";
@@ -143,34 +151,8 @@ let MEAL_HEADERS = [];
 let DAILY_MEALS = [];
 let ME = null;
 
-let ytPlayer;
-let isMusicPlaying = false;
-
 const money = n => "৳" + Number(n || 0).toLocaleString("bn-BD", { maximumFractionDigits: 2 });
 const tierOf = m => TIERS.find(t => m >= t[0]);
-</script>
-
-<!-- ইউটিউব API লোড হলে এই ফাংশন চলবে -->
-<script>
-function onYouTubeIframeAPIReady() {
-  ytPlayer = new YT.Player('yt-player', {
-    height: '1',
-    width: '1',
-    videoId: CFG.YOUTUBE_VIDEO_ID,
-    playerVars: {
-      'autoplay': 0,
-      'controls': 0,
-      'loop': 1,
-      'playlist': CFG.YOUTUBE_VIDEO_ID,
-      'playsinline': 1
-    },
-    events: {
-      'onReady': (event) => {
-        event.target.setVolume(60);
-      }
-    }
-  });
-}
 </script>
 
 <div id="load" class="hide">
@@ -298,11 +280,17 @@ function onYouTubeIframeAPIReady() {
 <audio id="bg" loop></audio>
 <audio id="fx"></audio>
 
+<!-- 🔥 এখানে লুকানো ইউটিউব প্লেয়ার বসানো হলো -->
+<div id="yt-container">
+  <iframe id="yt-iframe" width="560" height="315" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+</div>
+
 <script>
 const $ = s => document.querySelector(s);
 
 let galleryIdx = 0;
 let galleryInterval = null;
+let isMusicPlaying = false;
 
 function navTo(id) {
   ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x => $("#" + x).classList.add("hide"));
@@ -320,21 +308,19 @@ function navTo(id) {
   }
 }
 
-// 🔥 ইউটিউব মিউজিক কন্ট্রোল ফাংশন
+// 🔥 ইউটিউব মিউজিক কন্ট্রোল (iframe পদ্ধতি)
 function toggleMusic() {
+  const iframe = $("#yt-iframe");
   const btn = $("#musicBtn");
   
-  if (!ytPlayer || !ytPlayer.playVideo) {
-    alert("ইউটিউব প্লেয়ার এখনো লোড হয়নি। একটু অপেক্ষা করে আবার চেষ্টা করুন।");
-    return;
-  }
-
   if (isMusicPlaying) {
-    ytPlayer.pauseVideo();
+    // গান বন্ধ করা (সোর্স খালি করে দিলে বন্ধ হয়ে যাবে)
+    iframe.src = "";
     isMusicPlaying = false;
     btn.innerHTML = "🎵 মিউজিক চালু করুন";
   } else {
-    ytPlayer.playVideo();
+    // গান চালু করা (তোমার দেওয়া এমবেড লিংকটি এখানে বসানো হলো)
+    iframe.src = "https://www.youtube.com/embed/q6e_b0NERCA?si=d0jfRIrlVn892jEX&autoplay=1&controls=0";
     isMusicPlaying = true;
     btn.innerHTML = "⏸️ মিউজিক বন্ধ করুন";
   }
