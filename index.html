@@ -67,6 +67,16 @@ td{padding:10px;border:1px solid #2a3556}
 tr:nth-child(even){background:#1c254033}
 .green{color:#4ade80;font-weight:bold}
 .red{color:#f87171;font-weight:bold}
+
+/* ========== গ্যালারি ডিজাইন ========== */
+#s-gallery { padding-bottom: 50px; }
+.gallery-container { position: relative; width: 100%; max-width: 600px; margin: 0 auto; background: #000; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px #000a; display: flex; justify-content: center; align-items: center; min-height: 300px; }
+.gallery-img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; transition: opacity 0.5s ease-in-out; opacity: 1; }
+.gallery-img.fade { opacity: 0; }
+.gallery-controls { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+.gallery-btn { background: #1c2540; border: 1px solid #f5c542; color: #f5c542; font-size: 1.2rem; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+.gallery-btn:hover { background: #f5c542; color: #1a1200; }
+.vol-controls { display: flex; gap: 10px; }
 </style>
 </head>
 <body>
@@ -75,10 +85,21 @@ tr:nth-child(even){background:#1c254033}
 const CFG = { 
   IMAGES: [], SOUNDS: [], BG_MUSIC: "",
   ERROR_SOUND: "sounds/wrong.mp3",
-  SUCCESS_SOUND: "banega_first_5_sec.mp3" 
+  SUCCESS_SOUND: "banega_first_5_sec.mp3",
+  
+  // 🔥 গ্যালারি সেটিংস
+  GALLERY_IMAGES: [
+    "gallery/1.jpg", 
+    "gallery/2.jpg", 
+    "gallery/3.jpg",
+    "gallery/4.jpg"
+  ], // তোমার ছবির নামগুলো এখানে লিখো
+  GALLERY_MUSIC: "gallery-music.mp3", // গ্যালারির মিউজিক (ফাইলটা গিটহাবে আপলোড করো)
+  GALLERY_DELAY: 3000 // কত মিলিসেকেন্ড পর পর ছবি বদলাবে (৩০০০ = ৩ সেকেন্ড)
 };
 
-const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzmbMzyYO_Vqi3RPsRuA-hsgOCxq3w62oa0sHTHOYJE-quiyEXwQohDGco-zbi9uvXdog/exec";
+// 🔥 তোমার নতুন Apps Script URL এখানে বসানো হয়েছে
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbysDr4cuD104SAUzl19urdFx1OFbyys4YzQlooSuWyrSHcg_KBWM8qW2plOkQI58Svrfw/exec";
 
 const ID_MAP = {
   "206": "Guru", "478": "Lalon", "012": "Akash", 
@@ -101,6 +122,7 @@ let MEMBERS = [];
 let SUMMARY = {};
 let BAZAR = [];
 let BASA = [];
+let LENDEN = [];
 let MEAL_HEADERS = [];
 let DAILY_MEALS = [];
 let ME = null;
@@ -120,11 +142,13 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
   <div class="menu-btn hide" id="menuBtn" onclick="document.getElementById('dropdown').classList.toggle('hide')">⋮</div>
   <div class="dropdown hide" id="dropdown">
     <div onclick="navTo('s-dash')">🏠 ড্যাশবোর্ড</div>
-    <div onclick="navTo('s-members')">👤 সব সদস্য (Members)</div>
-    <div onclick="navTo('s-summary')">📊 মোট হিসাব (Summary)</div>
-    <div onclick="navTo('s-meals')">🍽️ ডেইলি মিল (Meals)</div>
-    <div onclick="navTo('s-bazar')">🛒 বাজারের খরচ (Bazar)</div>
-    <div onclick="navTo('s-basa')">🏠 বাসা ও বিল (Basa Cost)</div>
+    <div onclick="navTo('s-members')">👤 সব সদস্য</div>
+    <div onclick="navTo('s-summary')">📊 মোট হিসাব</div>
+    <div onclick="navTo('s-meals')">🍽️ ডেইলি মিল</div>
+    <div onclick="navTo('s-bazar')">🛒 বাজার খরচ</div>
+    <div onclick="navTo('s-basa')">🏠 বাসা ও বিল</div>
+    <div onclick="navTo('s-lenden')">💸 লেনদেন (Lenden)</div>
+    <div onclick="navTo('s-gallery')">🖼️ গ্যালারি (Gallery)</div>
   </div>
 
   <section id="s-login">
@@ -150,12 +174,12 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
   </section>
 
   <section id="s-members" class="hide">
-    <h1>সব সদস্য (Members)</h1>
+    <h1>সব সদস্য</h1>
     <div class="grid" id="membersGrid" style="margin-top:14px"></div>
   </section>
 
   <section id="s-summary" class="hide">
-    <h1>মোট হিসাব (Summary)</h1>
+    <h1>মোট হিসাব</h1>
     <div class="panel" style="margin-top:14px;">
       <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট বাজার:</span> <b id="sum-bazar">৳০</b></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট জমা:</span> <b id="sum-dep">৳০</b></div>
@@ -171,9 +195,8 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
     </div>
   </section>
 
-  <!-- 🔥 মিল পেজে এখন পুরো টেবিল আসবে -->
   <section id="s-meals" class="hide">
-    <h1>ডেইলি মিল (Meals)</h1>
+    <h1>ডেইলি মিল</h1>
     <div class="table-wrap" style="margin-top:14px;">
       <table>
         <thead id="meals-thead"></thead>
@@ -183,7 +206,7 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
   </section>
 
   <section id="s-bazar" class="hide">
-    <h1>বাজারের খরচ (Bazar)</h1>
+    <h1>বাজারের খরচ</h1>
     <div class="table-wrap" style="margin-top:14px;">
       <table>
         <thead><tr><th>No.</th><th>তারিখ</th><th>কী কেনা হয়েছে</th><th>কে কিনেছে</th><th>টাকা</th></tr></thead>
@@ -193,7 +216,7 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
   </section>
 
   <section id="s-basa" class="hide">
-    <h1>বাসা ভাড়া ও বিল (Basa Cost)</h1>
+    <h1>বাসা ভাড়া ও বিল</h1>
     <div class="table-wrap" style="margin-top:14px;">
       <table>
         <thead><tr><th>নাম</th><th>বাসা ভাড়া</th><th>খালা</th><th>সার্ভিস</th><th>কারেন্ট</th><th>ওয়াইফাই</th><th>মোট</th><th>জমা</th></tr></thead>
@@ -201,19 +224,60 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
       </table>
     </div>
   </section>
+
+  <!-- 💸 লেনদেন পেজ -->
+  <section id="s-lenden" class="hide">
+    <h1>লেনদেন (Lenden)</h1>
+    <div class="table-wrap" style="margin-top:14px;">
+      <table>
+        <thead><tr><th>তারিখ</th><th>দাতা (কে দিল)</th><th>গ্রহীতা (কে পেল)</th><th>টাকা</th><th>বিবরণ</th></tr></thead>
+        <tbody id="lenden-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 🖼️ গ্যালারি পেজ -->
+  <section id="s-gallery" class="hide">
+    <h1>গ্যালারি (Gallery)</h1>
+    <div class="gallery-container">
+      <img id="gallery-img" class="gallery-img" src="" alt="Gallery Image" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'300\'><rect width=\'400\' height=\'300\' fill=\'%23141b2d\'/><text x=\'50%\' y=\'50%\' fill=\'%23f5c542\' font-size=\'20\' text-anchor=\'middle\'>No Image Found</text></svg>'">
+    </div>
+    <div class="gallery-controls">
+      <button class="gallery-btn" onclick="prevImage()">❮</button>
+      <button class="gallery-btn" id="playPauseBtn" onclick="toggleGallery()">⏸</button>
+      <button class="gallery-btn" onclick="nextImage()">❯</button>
+      <div class="vol-controls">
+        <button class="gallery-btn" onclick="changeVol(-0.2)">🔉</button>
+        <button class="gallery-btn" onclick="changeVol(0.2)">🔊</button>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 <audio id="bg" loop></audio>
 <audio id="fx"></audio>
+<audio id="gallery-audio" loop></audio>
 
 <script>
 const $ = s => document.querySelector(s);
 
+// 🔥 গ্যালারি ভ্যারিয়েবল
+let galleryIdx = 0;
+let galleryInterval = null;
+let isGalleryPlaying = false;
+
 function navTo(id) {
-  ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa"].forEach(x => $("#" + x).classList.add("hide"));
+  ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x => $("#" + x).classList.add("hide"));
   $("#" + id).classList.remove("hide");
   $("#dropdown").classList.add("hide");
+
+  // গ্যালারি কন্ট্রোল
+  if (id === "s-gallery") {
+    startGallery();
+  } else {
+    stopGallery();
+  }
 }
 
 async function loadData() {
@@ -221,7 +285,6 @@ async function loadData() {
     const res = await fetch(SHEET_API_URL);
     const json = await res.json();
     
-    // ১. সামারি ডেটা
     let sumRows = json.summary;
     let sumStart = sumRows.findIndex(r => r[0] === "Member");
     if (sumStart !== -1) {
@@ -244,7 +307,6 @@ async function loadData() {
       }
     }
 
-    // ২. ডেইলি মিল ডেটা (পুরো টেবিল)
     let mealRows = json.meals;
     let mStart = mealRows.findIndex(r => r[0] === "Name");
     MEAL_HEADERS = [];
@@ -263,7 +325,6 @@ async function loadData() {
       }
     }
 
-    // ৩. বাজার ডেটা
     let bazarRows = json.bazar;
     let bazarStart = bazarRows.findIndex(r => r[0] === "No.");
     if (bazarStart !== -1) {
@@ -275,7 +336,6 @@ async function loadData() {
       }
     }
 
-    // ৪. বাসা ভাড়া ডেটা
     let basaRows = json.basa;
     let basaStart = basaRows.findIndex(r => r[0] === "নাম");
     if (basaStart !== -1) {
@@ -287,6 +347,25 @@ async function loadData() {
             name: basaRows[i][0], rent: basaRows[i][1], khala: basaRows[i][2], 
             service: basaRows[i][3], electricity: basaRows[i][4], wifi: basaRows[i][5], 
             total: basaRows[i][6], paid: basaRows[i][7] || 0 
+          });
+        }
+      }
+    }
+
+    // 🔥 লেনদেন ডেটা লোড
+    let lendenRows = json.lenden || [];
+    let lStart = lendenRows.findIndex(r => r[0] && r[0].includes("তারিখ"));
+    if (lStart === -1) lStart = lendenRows.findIndex(r => r[0] === "Date");
+    if (lStart !== -1) {
+      LENDEN = [];
+      for (let i = lStart + 1; i < lendenRows.length; i++) {
+        if (lendenRows[i][0] || lendenRows[i][1]) {
+          LENDEN.push({
+            date: lendenRows[i][0] || "-",
+            from: lendenRows[i][1] || "-",
+            to: lendenRows[i][2] || "-",
+            amount: lendenRows[i][3] || 0,
+            note: lendenRows[i][4] || ""
           });
         }
       }
@@ -347,7 +426,6 @@ function renderAll() {
     `).join("");
   }
 
-  // 🔥 ডেইলি মিল টেবিল রেন্ডার
   if (MEAL_HEADERS.length > 0) {
     let theadHtml = "<tr>";
     MEAL_HEADERS.forEach(h => theadHtml += `<th>${h.name}</th>`);
@@ -362,8 +440,8 @@ function renderAll() {
       row.forEach((cell, idx) => {
         let val = cell;
         if (typeof cell === "number") {
-          if (idx === row.length - 1) val = money(cell); // মিল খরচ
-          else if (idx !== 0) val = cell.toFixed(1); // দিনের হিসাব
+          if (idx === row.length - 1) val = money(cell);
+          else if (idx !== 0) val = cell.toFixed(1);
         }
         tbodyHtml += `<td>${val || ""}</td>`;
       });
@@ -388,7 +466,101 @@ function renderAll() {
       <td class="green">${money(b.paid)}</td>
     </tr>
   `).join("");
+
+  // 🔥 লেনদেন রেন্ডার
+  $("#lenden-table").innerHTML = LENDEN.map(l => `
+    <tr>
+      <td>${l.date}</td>
+      <td class="green">${l.from}</td>
+      <td class="red">${l.to}</td>
+      <td><b>${money(l.amount)}</b></td>
+      <td>${l.note}</td>
+    </tr>
+  `).join("");
 }
+
+// ================= গ্যালারি লজিক =================
+function startGallery() {
+  if (CFG.GALLERY_IMAGES.length === 0) return;
+  
+  // মিউজিক সেটআপ
+  const audio = $("#gallery-audio");
+  if (audio.src === "" && CFG.GALLERY_MUSIC) {
+    audio.src = CFG.GALLERY_MUSIC;
+    audio.volume = 0.5;
+  }
+  
+  if (!isGalleryPlaying) {
+    audio.play().catch(e => console.log("Audio blocked", e));
+    isGalleryPlaying = true;
+    $("#playPauseBtn").textContent = "⏸";
+  }
+  
+  showGalleryImage();
+  if (galleryInterval) clearInterval(galleryInterval);
+  galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
+}
+
+function stopGallery() {
+  const audio = $("#gallery-audio");
+  audio.pause();
+  isGalleryPlaying = false;
+  if (galleryInterval) clearInterval(galleryInterval);
+}
+
+function showGalleryImage() {
+  const img = $("#gallery-img");
+  const src = CFG.GALLERY_IMAGES[galleryIdx];
+  if (!src) return;
+  
+  img.classList.add("fade");
+  setTimeout(() => {
+    img.src = src;
+    img.classList.remove("fade");
+  }, 300);
+}
+
+function nextImage() {
+  galleryIdx = (galleryIdx + 1) % CFG.GALLERY_IMAGES.length;
+  showGalleryImage();
+  if (isGalleryPlaying) {
+    clearInterval(galleryInterval);
+    galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
+  }
+}
+
+function prevImage() {
+  galleryIdx = (galleryIdx - 1 + CFG.GALLERY_IMAGES.length) % CFG.GALLERY_IMAGES.length;
+  showGalleryImage();
+  if (isGalleryPlaying) {
+    clearInterval(galleryInterval);
+    galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
+  }
+}
+
+function toggleGallery() {
+  const audio = $("#gallery-audio");
+  if (isGalleryPlaying) {
+    audio.pause();
+    clearInterval(galleryInterval);
+    $("#playPauseBtn").textContent = "▶";
+    isGalleryPlaying = false;
+  } else {
+    audio.play().catch(e => console.log("Audio blocked", e));
+    galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
+    $("#playPauseBtn").textContent = "⏸";
+    isGalleryPlaying = true;
+  }
+}
+
+function changeVol(delta) {
+  const audio = $("#gallery-audio");
+  let newVol = audio.volume + delta;
+  if (newVol > 1) newVol = 1;
+  if (newVol < 0) newVol = 0;
+  audio.volume = newVol;
+}
+// ================================================
 
 function runLoad(done) {
   const load = $("#load"), bar = $("#bar"), pct = $("#pct");
