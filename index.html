@@ -77,6 +77,16 @@ tr:nth-child(even){background:#1c254033}
 .gallery-btn { background: #1c2540; border: 1px solid #f5c542; color: #f5c542; font-size: 1.2rem; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
 .gallery-btn:hover { background: #f5c542; color: #1a1200; }
 .vol-controls { display: flex; gap: 10px; }
+
+/* নতুন মিউজিক বাটন */
+.music-toggle-btn {
+  background: #f5c542; color: #1a1200; border: none; padding: 15px 20px; 
+  border-radius: 30px; font-size: 1.1rem; font-weight: bold; margin: 20px auto 0; 
+  display: flex; align-items: center; justify-content: center; gap: 10px; 
+  width: 100%; max-width: 300px; box-shadow: 0 4px 15px rgba(245,197,66,0.4);
+  transition: transform 0.2s;
+}
+.music-toggle-btn:active { transform: scale(0.95); }
 </style>
 </head>
 <body>
@@ -244,14 +254,15 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
     <div class="gallery-container">
       <img id="gallery-img" class="gallery-img" src="" alt="Gallery Image" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'300\'><rect width=\'400\' height=\'300\' fill=\'%23141b2d\'/><text x=\'50%\' y=\'50%\' fill=\'%23f5c542\' font-size=\'20\' text-anchor=\'middle\'>No Image Found</text></svg>'">
     </div>
+    
+    <!-- 🔥 নতুন মিউজিক কন্ট্রোল বাটন -->
+    <button class="music-toggle-btn" id="musicBtn" onclick="toggleMusic()">
+      🎵 মিউজিক চালু করুন
+    </button>
+
     <div class="gallery-controls">
       <button class="gallery-btn" onclick="prevImage()">❮</button>
-      <button class="gallery-btn" id="playPauseBtn" onclick="toggleGallery()">⏸</button>
       <button class="gallery-btn" onclick="nextImage()">❯</button>
-      <div class="vol-controls">
-        <button class="gallery-btn" onclick="changeVol(-0.2)">🔉</button>
-        <button class="gallery-btn" onclick="changeVol(0.2)">🔊</button>
-      </div>
     </div>
   </section>
 </div>
@@ -259,14 +270,14 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 <audio id="bg" loop></audio>
 <audio id="fx"></audio>
-<audio id="gallery-audio" src="music.mp3" loop playsinline preload="auto"></audio>
+<audio id="gallery-audio" src="music.mp3" loop preload="auto"></audio>
 
 <script>
 const $ = s => document.querySelector(s);
 
 let galleryIdx = 0;
 let galleryInterval = null;
-let isGalleryPlaying = false;
+let isMusicPlaying = false;
 
 function navTo(id) {
   ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x => $("#" + x).classList.add("hide"));
@@ -274,13 +285,43 @@ function navTo(id) {
   $("#dropdown").classList.add("hide");
 
   if (id === "s-gallery") {
-    startGallery();
+    showGalleryImage();
+    if (!galleryInterval) {
+      galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
+    }
   } else {
-    stopGallery();
+    if (galleryInterval) clearInterval(galleryInterval);
+    galleryInterval = null;
+  }
+}
+
+// 🔥 মিউজিক টগল করার ফাংশন
+function toggleMusic() {
+  const audio = $("#gallery-audio");
+  const btn = $("#musicBtn");
+  
+  if (isMusicPlaying) {
+    audio.pause();
+    isMusicPlaying = false;
+    btn.innerHTML = "🎵 মিউজিক চালু করুন";
+  } else {
+    audio.volume = 0.8; 
+    let playPromise = audio.play();
+    
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        isMusicPlaying = true;
+        btn.innerHTML = "⏸️ মিউজিক বন্ধ করুন";
+      }).catch(error => {
+        console.error("Play failed:", error);
+        alert("দুঃখিত, মিউজিক ফাইলটি লোড হতে সমস্যা হচ্ছে বা ফোনে সাপোর্ট করছে না।");
+      });
+    }
   }
 }
 
 async function loadData() {
+  // ... (তোমার আগের ডেটা লোড করার কোড একই আছে)
   try {
     const res = await fetch(SHEET_API_URL);
     const json = await res.json();
@@ -374,6 +415,8 @@ async function loadData() {
   } catch (e) { console.error("Load failed:", e); }
 }
 
+// ... (card, renderAll ফাংশনগুলো আগের মতোই আছে, আমি শুধু নিচের গ্যালারি অংশটা বদলেছি)
+
 function card(m) {
   const autoT = tierOf(m.meals);
   let tierName = autoT[1], tierBg = autoT[2];
@@ -381,7 +424,6 @@ function card(m) {
   else if (m.meals >= 100) { tierName = "এপিক"; tierBg = TIERS[1][2]; }
   else if (m.meals >= 50) { tierName = "রেয়ার"; tierBg = TIERS[2][2]; }
   else { tierName = "কমন"; tierBg = TIERS[3][2]; }
-
   const isAdmin = m.name.includes("Tamim") || m.name.includes("তামীম");
   
   return `<div class="fc" style="background:${tierBg}">
@@ -408,7 +450,6 @@ function renderAll() {
       $("#myCard").innerHTML = card(m);
     }
   }
-
   $("#membersGrid").innerHTML = MEMBERS.map(m => `<div class="clickable">${card(m)}</div>`).join("");
   
   if (SUMMARY.totalBazar) {
@@ -430,7 +471,6 @@ function renderAll() {
     MEAL_HEADERS.forEach(h => theadHtml += `<th>${h.name}</th>`);
     theadHtml += "</tr>";
     $("#meals-thead").innerHTML = theadHtml;
-
     let tbodyHtml = "";
     DAILY_MEALS.forEach(row => {
       let isTotal = row[0] === "TOTAL";
@@ -455,59 +495,18 @@ function renderAll() {
 
   $("#basa-table").innerHTML = BASA.map(b => `
     <tr>
-      <td>${b.name}</td>
-      <td>${money(b.rent)}</td>
-      <td>${money(b.khala)}</td>
-      <td>${money(b.service)}</td>
-      <td>${money(b.electricity)}</td>
-      <td>${money(b.wifi)}</td>
-      <td><b>${money(b.total)}</b></td>
-      <td class="green">${money(b.paid)}</td>
+      <td>${b.name}</td><td>${money(b.rent)}</td><td>${money(b.khala)}</td>
+      <td>${money(b.service)}</td><td>${money(b.electricity)}</td><td>${money(b.wifi)}</td>
+      <td><b>${money(b.total)}</b></td><td class="green">${money(b.paid)}</td>
     </tr>
   `).join("");
 
   $("#lenden-table").innerHTML = LENDEN.map(l => `
     <tr>
-      <td>${l.date}</td>
-      <td class="green">${l.from}</td>
-      <td class="red">${l.to}</td>
-      <td><b>${money(l.amount)}</b></td>
-      <td>${l.note}</td>
+      <td>${l.date}</td><td class="green">${l.from}</td><td class="red">${l.to}</td>
+      <td><b>${money(l.amount)}</b></td><td>${l.note}</td>
     </tr>
   `).join("");
-}
-
-// ================= গ্যালারি লজিক =================
-function startGallery() {
-  if (CFG.GALLERY_IMAGES.length === 0) return;
-  
-  const audio = $("#gallery-audio");
-  audio.volume = 0.5;
-  
-  // 🔊 ব্রাউজারের অডিও পলিসি বাইপাস করার জন্য সরাসরি প্লে
-  let playPromise = audio.play();
-  
-  if (playPromise !== undefined) {
-    playPromise.then(() => {
-      isGalleryPlaying = true;
-      $("#playPauseBtn").textContent = "⏸";
-    }).catch(e => {
-      console.log("Autoplay blocked:", e);
-      isGalleryPlaying = false;
-      $("#playPauseBtn").textContent = "▶";
-    });
-  }
-  
-  showGalleryImage();
-  if (galleryInterval) clearInterval(galleryInterval);
-  galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
-}
-
-function stopGallery() {
-  const audio = $("#gallery-audio");
-  audio.pause();
-  isGalleryPlaying = false;
-  if (galleryInterval) clearInterval(galleryInterval);
 }
 
 function showGalleryImage() {
@@ -525,44 +524,12 @@ function showGalleryImage() {
 function nextImage() {
   galleryIdx = (galleryIdx + 1) % CFG.GALLERY_IMAGES.length;
   showGalleryImage();
-  if (isGalleryPlaying) {
-    clearInterval(galleryInterval);
-    galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
-  }
 }
 
 function prevImage() {
   galleryIdx = (galleryIdx - 1 + CFG.GALLERY_IMAGES.length) % CFG.GALLERY_IMAGES.length;
   showGalleryImage();
-  if (isGalleryPlaying) {
-    clearInterval(galleryInterval);
-    galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
-  }
 }
-
-function toggleGallery() {
-  const audio = $("#gallery-audio");
-  if (isGalleryPlaying) {
-    audio.pause();
-    clearInterval(galleryInterval);
-    $("#playPauseBtn").textContent = "▶";
-    isGalleryPlaying = false;
-  } else {
-    audio.play().catch(e => console.log("Audio blocked", e));
-    galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
-    $("#playPauseBtn").textContent = "⏸";
-    isGalleryPlaying = true;
-  }
-}
-
-function changeVol(delta) {
-  const audio = $("#gallery-audio");
-  let newVol = audio.volume + delta;
-  if (newVol > 1) newVol = 1;
-  if (newVol < 0) newVol = 0;
-  audio.volume = newVol;
-}
-// ================================================
 
 function runLoad(done) {
   const load = $("#load"), bar = $("#bar"), pct = $("#pct");
@@ -575,15 +542,6 @@ function runLoad(done) {
 }
 
 async function login() {
-  // 🔥 অডিও আনলক ট্রিক (ব্রাউজারকে বোঝানো হচ্ছে যে ইউজার ক্লিক করেছে)
-  const audio = $("#gallery-audio");
-  audio.volume = 0; // আওয়াজ ছাড়া লোড করবো
-  audio.play().then(() => {
-    audio.pause(); // সাথে সাথে পজ করে দেবো
-    audio.currentTime = 0;
-    audio.volume = 0.5; // আবার ভলিউম ঠিক করে দেবো
-  }).catch(e => console.log("Audio context unlock attempted"));
-
   $("#err").textContent = "লোড হচ্ছে...";
   await loadData();
   const v = $("#idIn").value.trim();
