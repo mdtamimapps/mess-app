@@ -87,18 +87,26 @@ const CFG = {
   ERROR_SOUND: "sounds/wrong.mp3",
   SUCCESS_SOUND: "banega_first_5_sec.mp3",
   
-  // 🔥 গ্যালারি সেটিংস
+  // 🔥 ৪৭টা ছবির লিস্ট বসানো হলো
   GALLERY_IMAGES: [
-    "gallery/1.jpg", 
-    "gallery/2.jpg", 
-    "gallery/3.jpg",
-    "gallery/4.jpg"
-  ], // তোমার ছবির নামগুলো এখানে লিখো
-  GALLERY_MUSIC: "gallery-music.mp3", // গ্যালারির মিউজিক (ফাইলটা গিটহাবে আপলোড করো)
-  GALLERY_DELAY: 3000 // কত মিলিসেকেন্ড পর পর ছবি বদলাবে (৩০০০ = ৩ সেকেন্ড)
+    "gallery/1.jpg", "gallery/2.jpg", "gallery/3.jpg", "gallery/4.jpg", "gallery/5.jpg",
+    "gallery/6.jpg", "gallery/7.jpg", "gallery/8.jpg", "gallery/9.jpg", "gallery/10.jpg",
+    "gallery/11.jpg", "gallery/12.jpg", "gallery/13.jpg", "gallery/14.jpg", "gallery/15.jpg",
+    "gallery/16.jpg", "gallery/17.jpg", "gallery/18.jpg", "gallery/19.jpg", "gallery/20.jpg",
+    "gallery/21.jpg", "gallery/22.jpg", "gallery/23.jpg", "gallery/24.jpg", "gallery/25.jpg",
+    "gallery/26.jpg", "gallery/27.jpg", "gallery/28.jpg", "gallery/29.jpg", "gallery/30.jpg",
+    "gallery/31.jpg", "gallery/32.jpg", "gallery/33.jpg", "gallery/34.jpg", "gallery/35.jpg",
+    "gallery/36.jpg", "gallery/37.jpg", "gallery/38.jpg", "gallery/39.jpg", "gallery/40.jpg",
+    "gallery/41.jpg", "gallery/42.jpg", "gallery/43.jpg", "gallery/44.jpg", "gallery/45.jpg",
+    "gallery/46.jpg", "gallery/47.jpg"
+  ], 
+  
+  // 🔥 মিউজিকের নাম আপডেট করা হলো
+  GALLERY_MUSIC: "music.mp3", 
+  GALLERY_DELAY: 3000 
 };
 
-// 🔥 তোমার নতুন Apps Script URL এখানে বসানো হয়েছে
+// 🔥 তোমার Apps Script URL
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbysDr4cuD104SAUzl19urdFx1OFbyys4YzQlooSuWyrSHcg_KBWM8qW2plOkQI58Svrfw/exec";
 
 const ID_MAP = {
@@ -225,7 +233,6 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
     </div>
   </section>
 
-  <!-- 💸 লেনদেন পেজ -->
   <section id="s-lenden" class="hide">
     <h1>লেনদেন (Lenden)</h1>
     <div class="table-wrap" style="margin-top:14px;">
@@ -236,7 +243,6 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
     </div>
   </section>
 
-  <!-- 🖼️ গ্যালারি পেজ -->
   <section id="s-gallery" class="hide">
     <h1>গ্যালারি (Gallery)</h1>
     <div class="gallery-container">
@@ -262,7 +268,6 @@ const tierOf = m => TIERS.find(t => m >= t[0]);
 <script>
 const $ = s => document.querySelector(s);
 
-// 🔥 গ্যালারি ভ্যারিয়েবল
 let galleryIdx = 0;
 let galleryInterval = null;
 let isGalleryPlaying = false;
@@ -272,7 +277,6 @@ function navTo(id) {
   $("#" + id).classList.remove("hide");
   $("#dropdown").classList.add("hide");
 
-  // গ্যালারি কন্ট্রোল
   if (id === "s-gallery") {
     startGallery();
   } else {
@@ -352,7 +356,6 @@ async function loadData() {
       }
     }
 
-    // 🔥 লেনদেন ডেটা লোড
     let lendenRows = json.lenden || [];
     let lStart = lendenRows.findIndex(r => r[0] && r[0].includes("তারিখ"));
     if (lStart === -1) lStart = lendenRows.findIndex(r => r[0] === "Date");
@@ -467,7 +470,6 @@ function renderAll() {
     </tr>
   `).join("");
 
-  // 🔥 লেনদেন রেন্ডার
   $("#lenden-table").innerHTML = LENDEN.map(l => `
     <tr>
       <td>${l.date}</td>
@@ -483,7 +485,6 @@ function renderAll() {
 function startGallery() {
   if (CFG.GALLERY_IMAGES.length === 0) return;
   
-  // মিউজিক সেটআপ
   const audio = $("#gallery-audio");
   if (audio.src === "" && CFG.GALLERY_MUSIC) {
     audio.src = CFG.GALLERY_MUSIC;
