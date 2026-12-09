@@ -76,9 +76,7 @@ tr:nth-child(even){background:#1c254033}
 .gallery-controls { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
 .gallery-btn { background: #1c2540; border: 1px solid #f5c542; color: #f5c542; font-size: 1.2rem; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
 .gallery-btn:hover { background: #f5c542; color: #1a1200; }
-.vol-controls { display: flex; gap: 10px; }
 
-/* নতুন মিউজিক বাটন */
 .music-toggle-btn {
   background: #f5c542; color: #1a1200; border: none; padding: 15px 20px; 
   border-radius: 30px; font-size: 1.1rem; font-weight: bold; margin: 20px auto 0; 
@@ -91,12 +89,43 @@ tr:nth-child(even){background:#1c254033}
 </head>
 <body>
 
+<!-- 🔥 ইউটিউব প্লেয়ার এখানে লুকানো থাকবে -->
+<div id="yt-player-container" style="position: fixed; width: 1px; height: 1px; top: -10px; left: -10px; opacity: 0.01; pointer-events: none;"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+// 🔥 তোমার ইউটিউব গানের ভিডিও আইডি এখানে বসাও 
+// (যেমন: youtube.com/watch?v=dQw4w9WgXcQ হলে আইডি হলো "dQw4w9WgXcQ")
+const YOUTUBE_VIDEO_ID = "kykUZYIi2yE"; 
+
+let ytPlayer;
+let isMusicPlaying = false;
+
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('yt-player-container', {
+    height: '1',
+    width: '1',
+    videoId: YOUTUBE_VIDEO_ID,
+    playerVars: {
+      'autoplay': 0,
+      'controls': 0,
+      'loop': 1,
+      'playlist': YOUTUBE_VIDEO_ID,
+      'playsinline': 1
+    },
+    events: {
+      'onReady': (event) => {
+        event.target.setVolume(60); // ভলিউম ৬০% রাখা হলো
+      }
+    }
+  });
+}
+</script>
+
 <script>
 const CFG = { 
-  IMAGES: [], SOUNDS: [], BG_MUSIC: "",
   ERROR_SOUND: "sounds/wrong.mp3",
   SUCCESS_SOUND: "banega_first_5_sec.mp3",
-  
   GALLERY_IMAGES: [
     "gallery/1.jpg", "gallery/2.jpg", "gallery/3.jpg", "gallery/4.jpg", "gallery/5.jpg",
     "gallery/6.jpg", "gallery/7.jpg", "gallery/8.jpg", "gallery/9.jpg", "gallery/10.jpg",
@@ -109,7 +138,6 @@ const CFG = {
     "gallery/41.jpg", "gallery/42.jpg", "gallery/43.jpg", "gallery/44.jpg", "gallery/45.jpg",
     "gallery/46.jpg", "gallery/47.jpg"
   ], 
-  GALLERY_MUSIC: "music/music.mp3", 
   GALLERY_DELAY: 3000 
 };
 
@@ -143,140 +171,10 @@ let ME = null;
 
 const money = n => "৳" + Number(n || 0).toLocaleString("bn-BD", { maximumFractionDigits: 2 });
 const tierOf = m => TIERS.find(t => m >= t[0]);
-</script>
-
-<div id="load" class="hide">
-  <img src="images/opening.jpg" class="opening-pic" alt="Opening" onerror="this.style.display='none'">
-  <div class="opening-text">La_familia_de_seis_hermanos</div>
-  <div class="bar"><i id="bar"></i></div>
-  <div id="pct">0%</div>
-</div>
-
-<div class="wrap">
-  <div class="menu-btn hide" id="menuBtn" onclick="document.getElementById('dropdown').classList.toggle('hide')">⋮</div>
-  <div class="dropdown hide" id="dropdown">
-    <div onclick="navTo('s-dash')">🏠 ড্যাশবোর্ড</div>
-    <div onclick="navTo('s-members')">👤 সব সদস্য</div>
-    <div onclick="navTo('s-summary')">📊 মোট হিসাব</div>
-    <div onclick="navTo('s-meals')">🍽️ ডেইলি মিল</div>
-    <div onclick="navTo('s-bazar')">🛒 বাজার খরচ</div>
-    <div onclick="navTo('s-basa')">🏠 বাসা ও বিল</div>
-    <div onclick="navTo('s-lenden')">💸 লেনদেন (Lenden)</div>
-    <div onclick="navTo('s-gallery')">🖼️ গ্যালারি (Gallery)</div>
-  </div>
-
-  <section id="s-login">
-    <h1>La_familia_de_seis_hermanos</h1>
-    <div class="sub">মেস ম্যানেজমেন্ট সিস্টেম</div>
-    <div class="panel">
-      <input id="idIn" placeholder="ID (number)" autocomplete="off">
-      <button onclick="login()">প্রবেশ করো</button>
-      <div class="err" id="err" style="color:#ff6b6b;text-align:center;margin-top:8px"></div>
-    </div>
-  </section>
-
-  <section id="s-dash" class="hide">
-    <h1>ড্যাশবোর্ড</h1>
-    <div class="sub" id="hello"></div>
-    <div class="panel rate">
-      <div>বর্তমান মিল রেট</div>
-      <div class="big" id="rate">৳০</div>
-      <div class="live">লাইভ আপডেট চালু আছে</div>
-      <div class="meta" id="totals"></div>
-    </div>
-    <div class="panel" id="myCard" style="display:flex;justify-content:center"></div>
-  </section>
-
-  <section id="s-members" class="hide">
-    <h1>সব সদস্য</h1>
-    <div class="grid" id="membersGrid" style="margin-top:14px"></div>
-  </section>
-
-  <section id="s-summary" class="hide">
-    <h1>মোট হিসাব</h1>
-    <div class="panel" style="margin-top:14px;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট বাজার:</span> <b id="sum-bazar">৳০</b></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট জমা:</span> <b id="sum-dep">৳০</b></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট মিল:</span> <b id="sum-meals">০</b></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>ক্যাশ বাকি:</span> <b id="sum-left">৳০</b></div>
-      <div style="display:flex;justify-content:space-between;color:#f5c542;font-weight:bold;font-size:1.1rem;"><span>মিল রেট:</span> <b id="sum-rate">৳০</b></div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>নাম</th><th>মিল</th><th>খরচ</th><th>জমা</th><th>ব্যালেন্স</th></tr></thead>
-        <tbody id="sum-table"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="s-meals" class="hide">
-    <h1>ডেইলি মিল</h1>
-    <div class="table-wrap" style="margin-top:14px;">
-      <table>
-        <thead id="meals-thead"></thead>
-        <tbody id="meals-tbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="s-bazar" class="hide">
-    <h1>বাজারের খরচ</h1>
-    <div class="table-wrap" style="margin-top:14px;">
-      <table>
-        <thead><tr><th>No.</th><th>তারিখ</th><th>কী কেনা হয়েছে</th><th>কে কিনেছে</th><th>টাকা</th></tr></thead>
-        <tbody id="bazar-table"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="s-basa" class="hide">
-    <h1>বাসা ভাড়া ও বিল</h1>
-    <div class="table-wrap" style="margin-top:14px;">
-      <table>
-        <thead><tr><th>নাম</th><th>বাসা ভাড়া</th><th>খালা</th><th>সার্ভিস</th><th>কারেন্ট</th><th>ওয়াইফাই</th><th>মোট</th><th>জমা</th></tr></thead>
-        <tbody id="basa-table"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="s-lenden" class="hide">
-    <h1>লেনদেন (Lenden)</h1>
-    <div class="table-wrap" style="margin-top:14px;">
-      <table>
-        <thead><tr><th>তারিখ</th><th>দাতা (কে দিল)</th><th>গ্রহীতা (কে পেল)</th><th>টাকা</th><th>বিবরণ</th></tr></thead>
-        <tbody id="lenden-table"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="s-gallery" class="hide">
-    <h1>গ্যালারি (Gallery)</h1>
-    <div class="gallery-container">
-      <img id="gallery-img" class="gallery-img" src="" alt="Gallery Image" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'300\'><rect width=\'400\' height=\'300\' fill=\'%23141b2d\'/><text x=\'50%\' y=\'50%\' fill=\'%23f5c542\' font-size=\'20\' text-anchor=\'middle\'>No Image Found</text></svg>'">
-    </div>
-    
-    <button class="music-toggle-btn" id="musicBtn" onclick="toggleMusic()">
-      🎵 মিউজিক চালু করুন
-    </button>
-
-    <div class="gallery-controls">
-      <button class="gallery-btn" onclick="prevImage()">❮</button>
-      <button class="gallery-btn" onclick="nextImage()">❯</button>
-    </div>
-  </section>
-</div>
-
-<div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
-<audio id="bg" loop></audio>
-<audio id="fx"></audio>
-<audio id="gallery-audio" src="music/music.mp3" loop preload="auto" playsinline></audio>
-
-<script>
 const $ = s => document.querySelector(s);
 
 let galleryIdx = 0;
 let galleryInterval = null;
-let isMusicPlaying = false;
 
 function navTo(id) {
   ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x => $("#" + x).classList.add("hide"));
@@ -288,48 +186,24 @@ function navTo(id) {
     if (!galleryInterval) {
       galleryInterval = setInterval(nextImage, CFG.GALLERY_DELAY);
     }
-    
-    // 🔥 গ্যালারিতে ঢোকার সাথে সাথে গান বাজানোর চেষ্টা করবে
-    const audio = $("#gallery-audio");
-    if (!isMusicPlaying) {
-      audio.volume = 0.8;
-      let playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          isMusicPlaying = true;
-          $("#musicBtn").innerHTML = "⏸️ মিউজিক বন্ধ করুন";
-        }).catch(e => {
-          // ব্রাউজার ব্লক করলে কিছুই করবে না, বাটন দিয়ে বাজাতে হবে
-          console.log("Autoplay blocked by browser.");
-        });
-      }
-    }
   } else {
     if (galleryInterval) clearInterval(galleryInterval);
     galleryInterval = null;
   }
 }
 
-// মিউজিক বাটন ক্লিক করলে
+// 🔥 ইউটিউব মিউজিক কন্ট্রোল
 function toggleMusic() {
-  const audio = $("#gallery-audio");
   const btn = $("#musicBtn");
   
   if (isMusicPlaying) {
-    audio.pause();
+    ytPlayer.pauseVideo();
     isMusicPlaying = false;
     btn.innerHTML = "🎵 মিউজিক চালু করুন";
   } else {
-    audio.volume = 0.8; 
-    let playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        isMusicPlaying = true;
-        btn.innerHTML = "⏸️ মিউজিক বন্ধ করুন";
-      }).catch(error => {
-        alert("মিউজিকটি লোড হতে সমস্যা হচ্ছে। ইন্টারনেট চেক করুন বা ফাইলটি ঠিক আছে কিনা দেখুন।");
-      });
-    }
+    ytPlayer.playVideo();
+    isMusicPlaying = true;
+    btn.innerHTML = "⏸️ মিউজিক বন্ধ করুন";
   }
 }
 
@@ -586,5 +460,130 @@ async function login() {
 setInterval(async () => { if (ME) await loadData(); }, 15000);
 $("#idIn").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 </script>
+
+<!-- ====== তোমার HTML-এর সেকশনগুলো এখানে বসাও ====== -->
+
+<div id="load" class="hide">
+  <img src="images/opening.jpg" class="opening-pic" alt="Opening" onerror="this.style.display='none'">
+  <div class="opening-text">La_familia_de_seis_hermanos</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="pct">0%</div>
+</div>
+
+<div class="wrap">
+  <div class="menu-btn hide" id="menuBtn" onclick="document.getElementById('dropdown').classList.toggle('hide')">⋮</div>
+  <div class="dropdown hide" id="dropdown">
+    <div onclick="navTo('s-dash')">🏠 ড্যাশবোর্ড</div>
+    <div onclick="navTo('s-members')">👤 সব সদস্য</div>
+    <div onclick="navTo('s-summary')">📊 মোট হিসাব</div>
+    <div onclick="navTo('s-meals')">🍽️ ডেইলি মিল</div>
+    <div onclick="navTo('s-bazar')">🛒 বাজার খরচ</div>
+    <div onclick="navTo('s-basa')">🏠 বাসা ও বিল</div>
+    <div onclick="navTo('s-lenden')">💸 লেনদেন (Lenden)</div>
+    <div onclick="navTo('s-gallery')">🖼️ গ্যালারি (Gallery)</div>
+  </div>
+
+  <section id="s-login">
+    <h1>La_familia_de_seis_hermanos</h1>
+    <div class="sub">মেস ম্যানেজমেন্ট সিস্টেম</div>
+    <div class="panel">
+      <input id="idIn" placeholder="ID (number)" autocomplete="off">
+      <button onclick="login()">প্রবেশ করো</button>
+      <div class="err" id="err" style="color:#ff6b6b;text-align:center;margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="s-dash" class="hide">
+    <h1>ড্যাশবোর্ড</h1>
+    <div class="sub" id="hello"></div>
+    <div class="panel rate">
+      <div>বর্তমান মিল রেট</div>
+      <div class="big" id="rate">৳০</div>
+      <div class="live">লাইভ আপডেট চালু আছে</div>
+      <div class="meta" id="totals"></div>
+    </div>
+    <div class="panel" id="myCard" style="display:flex;justify-content:center"></div>
+  </section>
+
+  <section id="s-members" class="hide">
+    <h1>সব সদস্য</h1>
+    <div class="grid" id="membersGrid" style="margin-top:14px"></div>
+  </section>
+
+  <section id="s-summary" class="hide">
+    <h1>মোট হিসাব</h1>
+    <div class="panel" style="margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট বাজার:</span> <b id="sum-bazar">৳০</b></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট জমা:</span> <b id="sum-dep">৳০</b></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>মোট মিল:</span> <b id="sum-meals">০</b></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>ক্যাশ বাকি:</span> <b id="sum-left">৳০</b></div>
+      <div style="display:flex;justify-content:space-between;color:#f5c542;font-weight:bold;font-size:1.1rem;"><span>মিল রেট:</span> <b id="sum-rate">৳০</b></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>নাম</th><th>মিল</th><th>খরচ</th><th>জমা</th><th>ব্যালেন্স</th></tr></thead>
+        <tbody id="sum-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s-meals" class="hide">
+    <h1>ডেইলি মিল</h1>
+    <div class="table-wrap" style="margin-top:14px;">
+      <table>
+        <thead id="meals-thead"></thead>
+        <tbody id="meals-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s-bazar" class="hide">
+    <h1>বাজারের খরচ</h1>
+    <div class="table-wrap" style="margin-top:14px;">
+      <table>
+        <thead><tr><th>No.</th><th>তারিখ</th><th>কী কেনা হয়েছে</th><th>কে কিনেছে</th><th>টাকা</th></tr></thead>
+        <tbody id="bazar-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s-basa" class="hide">
+    <h1>বাসা ভাড়া ও বিল</h1>
+    <div class="table-wrap" style="margin-top:14px;">
+      <table>
+        <thead><tr><th>নাম</th><th>বাসা ভাড়া</th><th>খালা</th><th>সার্ভিস</th><th>কারেন্ট</th><th>ওয়াইফাই</th><th>মোট</th><th>জমা</th></tr></thead>
+        <tbody id="basa-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s-lenden" class="hide">
+    <h1>লেনদেন (Lenden)</h1>
+    <div class="table-wrap" style="margin-top:14px;">
+      <table>
+        <thead><tr><th>তারিখ</th><th>দাতা (কে দিল)</th><th>গ্রহীতা (কে পেল)</th><th>টাকা</th><th>বিবরণ</th></tr></thead>
+        <tbody id="lenden-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s-gallery" class="hide">
+    <h1>গ্যালারি (Gallery)</h1>
+    <div class="gallery-container">
+      <img id="gallery-img" class="gallery-img" src="" alt="Gallery Image" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'300\'><rect width=\'400\' height=\'300\' fill=\'%23141b2d\'/><text x=\'50%\' y=\'50%\' fill=\'%23f5c542\' font-size=\'20\' text-anchor=\'middle\'>No Image Found</text></svg>'">
+    </div>
+    
+    <button class="music-toggle-btn" id="musicBtn" onclick="toggleMusic()">
+      🎵 মিউজিক চালু করুন
+    </button>
+
+    <div class="gallery-controls">
+      <button class="gallery-btn" onclick="prevImage()">❮</button>
+      <button class="gallery-btn" onclick="nextImage()">❯</button>
+    </div>
+  </section>
+</div>
+
+<div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 </body>
 </html>
