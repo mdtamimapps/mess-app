@@ -67,6 +67,7 @@ td{padding:10px;border:1px solid var(--border)}
 .music-toggle-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--btn-text);border:none;padding:15px 20px;border-radius:30px;font-size:1.1rem;font-weight:bold;margin:20px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px}
 .music-toggle-btn:active{transform:scale(.95)}
 #yt-container{position:fixed;width:1px;height:1px;top:-10px;left:-10px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden}
+#yt-container *{width:1px!important;height:1px!important}
 
 /* ========== CLOCK WIDGET ========== */
 .clock-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:14px 16px;margin:0 auto 14px;max-width:360px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;text-align:center;position:relative;overflow:hidden}
@@ -125,11 +126,11 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
     <div class="logout-btn" onclick="logout()">🚪 লগ আউট (Log Out)</div>
   </div>
 
+  <!-- LOGIN SECTION (Clock + Login form) -->
   <section id="s-login">
     <h1>La_familia_de_seis_hermanos</h1>
     <div class="sub">মেস ম্যানেজমেন্ট সিস্টেম</div>
 
-    <!-- CLOCK WIDGET -->
     <div class="clock-card" id="clockCard">
       <div class="clock-top">
         <span class="clock-mode-label" id="clockModeLabel">🕒 ANALOG WATCH</span>
@@ -169,6 +170,7 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
     </div>
   </section>
 
+  <!-- DASHBOARD -->
   <section id="s-dash" class="hide">
     <h1>ড্যাশবোর্ড</h1><div class="sub" id="hello"></div>
     <div class="panel rate"><div>বর্তমান মিল রেট</div><div class="big" id="rate">৳০</div>
@@ -204,11 +206,7 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
 </div>
 
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
-
-<!-- Invisible YouTube container (শুধু অডিও, ভিডিও দেখা যাবে না) -->
 <div id="yt-container"><div id="yt-player"></div></div>
-
-<!-- Wrong password sound -->
 <audio id="wrongAudio" src="sounds/wrong.mp3" preload="auto"></audio>
 
 <script>
@@ -268,7 +266,6 @@ function toggleClockMode(){
 
 function updateClock(){
   const now = new Date();
-  // Analog
   const ms = now.getMilliseconds();
   const sec = now.getSeconds() + ms/1000;
   const min = now.getMinutes() + sec/60;
@@ -283,7 +280,6 @@ function updateClock(){
   if(mh) mh.setAttribute("transform", `rotate(${minDeg.toFixed(2)} 100 100)`);
   if(sh) sh.setAttribute("transform", `rotate(${secDeg.toFixed(2)} 100 100)`);
 
-  // Digital
   let h24 = now.getHours();
   const ampm = h24 >= 12 ? "PM" : "AM";
   let h12 = h24 % 12; if(h12===0) h12 = 12;
@@ -293,7 +289,6 @@ function updateClock(){
   if(dt) dt.textContent = digTime;
   if(dp) dp.textContent = ampm;
 
-  // Date (Bengali)
   const dateStr = now.toLocaleDateString("bn-BD", { weekday:'long', day:'numeric', month:'long', year:'numeric' });
   const cd = document.getElementById("clockDate");
   if(cd) cd.textContent = dateStr;
@@ -363,7 +358,6 @@ function stopYT(){
   pendingPlay = false;
 }
 
-// Load YouTube IFrame API dynamically
 (function loadYTAPI(){
   const tag = document.createElement('script');
   tag.src = "https://www.youtube.com/iframe_api";
@@ -385,9 +379,9 @@ function toggleMusic(){
   }
 }
 
-/* ================= NAVIGATION ================= */
+/* ================= NAVIGATION (FIXED: hides s-login!) ================= */
 function navTo(id){
-  ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
+  ["s-login","s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
   $("#"+id).classList.remove("hide");$("#dropdown").classList.add("hide");
   if(id==="s-gallery"){showGalleryImage();if(!galleryInterval)galleryInterval=setInterval(nextImage,CFG.GALLERY_DELAY)}
   else{if(galleryInterval)clearInterval(galleryInterval);galleryInterval=null}
@@ -500,7 +494,7 @@ async function login(){
     return;
   }
 
-  // ✅ সঠিক আইডি হলে YouTube Shorts অডিও চালু হবে (user click gesture এর ভেতরে)
+  // সঠিক ID → YouTube অডিও চালু (user gesture এর ভেতরে)
   playYT();
 
   $("#err").textContent="লোড হচ্ছে...";
@@ -519,7 +513,7 @@ async function login(){
     try{
       $("#idIn").value="";
       $("#menuBtn").classList.remove("hide");
-      navTo("s-dash");
+      navTo("s-dash");   // ← এখন s-login ও hide হবে!
       renderAll();
       console.log("✅ Login success");
     }catch(e){console.error("❌ Render failed:",e)}
