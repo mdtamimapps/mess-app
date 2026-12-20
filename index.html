@@ -292,16 +292,24 @@ function updateClock(){
   if(cd) cd.textContent = dateStr;
 }
 
-/* ================= YOUTUBE AUDIO — PLAYS ONCE ONLY ================= */
+/* ================= YOUTUBE AUDIO — ROCK-SOLID STOP (Watchdog + Destroy) ================= */
 let ytPlayer = null;
 let ytReady = false;
 let pendingPlay = false;
 let isMusicPlaying = false;
-let ytAutoPlayedOnce = false;   // login auto-play একবার
-let ytEndedFlag = false;        // loop প্রতিরোধ
-let ytStopTimer = null;         // duration safety timer
+let ytSingleMode = false;
+let ytSingleDone = false;
+let ytWatchdog = null;
+let ytPlayStart = 0;
+let ytTargetDuration = 0;
+let ytLastTime = 0;
+let ytMaxTime = 0;
 
-window.onYouTubeIframeAPIReady = function(){
+function createYTPlayer(){
+  if(!window.YT || !window.YT.Player) return;
+  if(ytPlayer) return;
+  const cont = document.getElementById('yt-container');
+  cont.innerHTML = '<div id="yt-player"></div>';
   ytPlayer = new YT.Player('yt-player', {
     height: '1', width: '1',
     videoId: CFG.YOUTUBE_VIDEO_ID,
@@ -324,28 +332,16 @@ window.onYouTubeIframeAPIReady = function(){
       'onStateChange': function(e){
         const btn = $("#musicBtn");
         if(e.data === YT.PlayerState.PLAYING){
-          // যদি আগে শেষ হয়ে গেছে, তবুও লুপ হচ্ছে → জোর করে বন্ধ
-          if(ytEndedFlag){
-            forceStopYT();
+          if(ytSingleMode && ytSingleDone){
+            destroyYT();
             return;
           }
           isMusicPlaying = true;
           if(btn) btn.innerHTML = "⏸ মিউজিক বন্ধ করুন";
-          // Duration অনুযায়ী safety timer — Shorts internally loop করলেও থামবে
-          let dur = 0;
-          try { dur = ytPlayer.getDuration(); } catch(err){}
-          if(dur > 0){
-            clearTimeout(ytStopTimer);
-            ytStopTimer = setTimeout(() => {
-              console.log("⏹ Safety timer: stopping audio after", dur, "sec");
-              ytEndedFlag = true;
-              forceStopYT();
-            }, (dur * 1000) + 400);
-          }
+          startWatchdog();
         } else if(e.data === YT.PlayerState.ENDED){
-          console.log("⏹ YT Audio ended");
-          ytEndedFlag = true;
-          forceStopYT();
+          console.log("⏹ YT ENDED event");
+          destroyYT();
         } else if(e.data === YT.PlayerState.PAUSED){
           isMusicPlaying = false;
           if(btn) btn.innerHTML = "🎵 মিউজিক চালু করুন";
@@ -356,38 +352,96 @@ window.onYouTubeIframeAPIReady = function(){
       }
     }
   });
+}
+
+window.onYouTubeIframeAPIReady = function(){
+  createYTPlayer();
 };
 
-function startYTOnce(){
-  if(ytAutoPlayedOnce) return;   // already played once this session
-  ytAutoPlayedOnce = true;
-  ytEndedFlag = false;
-  playYT();
+function startWatchdog(){
+  if(ytWatchdog) return;
+  ytPlayStart = Date.now();
+  ytTargetDuration = 0;
+  ytLastTime = 0;
+  ytMaxTime = 0;
+  ytWatchdog = setInterval(() => {
+    if(!ytPlayer){
+      clearInterval(ytWatchdog); ytWatchdog = null; return;
+    }
+    const elapsed = Date.now() - ytPlayStart;
+
+    let dur = 0, cur = 0;
+    try { dur = ytPlayer.getDuration(); } catch(e){}
+    try { cur = ytPlayer.getCurrentTime(); } catch(e){}
+
+    if(dur > 0 && !ytTargetDuration){
+      ytTargetDuration = dur;
+      console.log("🎵 Duration detected:", dur.toFixed(2), "sec");
+    }
+
+    // Loop detection: time dropped back after playing > 2s
+    if(ytMaxTime > 2 && cur < ytLastTime - 1){
+      console.log("🔁 Loop detected → stopping");
+      destroyYT();
+      return;
+    }
+    if(cur > ytMaxTime) ytMaxTime = cur;
+    ytLastTime = cur;
+
+    // Hard time limit
+    const limitMs = ytTargetDuration > 0 ? (ytTargetDuration * 1000 + 600) : 90000;
+    if(elapsed >= limitMs){
+      console.log("⏹ Watchdog timeout → stopping after", (elapsed/1000).toFixed(1), "sec");
+      destroyYT();
+    }
+  }, 150);
 }
 
 function playYT(){
+  if(!ytPlayer){
+    createYTPlayer();
+  }
   if(ytReady && ytPlayer && ytPlayer.playVideo){
-    ytEndedFlag = false;
     try{
       ytPlayer.seekTo(0);
+      ytPlayer.unMute();
+      ytPlayer.setVolume(100);
       ytPlayer.playVideo();
       isMusicPlaying = true;
+      startWatchdog();
     }catch(e){ console.error("playYT error:", e); }
   } else {
     pendingPlay = true;
   }
 }
 
-function forceStopYT(){
-  clearTimeout(ytStopTimer);
-  ytStopTimer = null;
-  if(ytReady && ytPlayer && ytPlayer.stopVideo){
+function destroyYT(){
+  if(ytWatchdog){ clearInterval(ytWatchdog); ytWatchdog = null; }
+  if(ytPlayer){
+    try{ ytPlayer.mute(); }catch(e){}
+    try{ ytPlayer.pauseVideo(); }catch(e){}
     try{ ytPlayer.stopVideo(); }catch(e){}
+    try{ ytPlayer.destroy(); }catch(e){}
+    ytPlayer = null;
   }
+  ytReady = false;
   isMusicPlaying = false;
   pendingPlay = false;
+  const cont = document.getElementById('yt-container');
+  if(cont) cont.innerHTML = '<div id="yt-player"></div>';
+  if(ytSingleMode){
+    ytSingleDone = true;
+    ytSingleMode = false;
+  }
   const btn = $("#musicBtn");
   if(btn) btn.innerHTML = "🎵 মিউজিক চালু করুন";
+  console.log("⏹ YT destroyed/stopped completely");
+}
+
+function startYTOnce(){
+  if(ytSingleDone || ytSingleMode) return;
+  ytSingleMode = true;
+  playYT();
 }
 
 (function loadYTAPI(){
@@ -397,16 +451,20 @@ function forceStopYT(){
   document.head.appendChild(tag);
 })();
 
-/* ================= GALLERY & MUSIC TOGGLE (Manual) ================= */
+/* ================= GALLERY & MUSIC TOGGLE ================= */
 let galleryIdx=0, galleryInterval=null;
 
 function toggleMusic(){
   const btn=$("#musicBtn");
-  if(isMusicPlaying){
-    forceStopYT();
+  if(isMusicPlaying || ytPlayer){
+    ytSingleMode = false;
+    destroyYT();
+    if(btn) btn.innerHTML="🎵 মিউজিক চালু করুন";
   } else {
+    ytSingleMode = false;
+    ytSingleDone = false;
     playYT();
-    btn.innerHTML="⏸ মিউজিক বন্ধ করুন";
+    if(btn) btn.innerHTML="⏸ মিউজিক বন্ধ করুন";
   }
 }
 
@@ -421,9 +479,9 @@ function navTo(id){
 /* ================= LOGOUT ================= */
 function logout(){
   ME = null;
-  ytAutoPlayedOnce = false;    // রিসেট → পরের লগইনে আবার একবার বাজবে
-  ytEndedFlag = false;
-  forceStopYT();
+  ytSingleMode = false;
+  ytSingleDone = false;
+  destroyYT();
   if(galleryInterval){ clearInterval(galleryInterval); galleryInterval = null; }
   ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
   $("#s-login").classList.remove("hide");
@@ -525,7 +583,7 @@ async function login(){
     return;
   }
 
-  // ✅ সঠিক ID → YouTube অডিও একবারই বাজবে (loop হবে না)
+  // ✅ সঠিক ID → YouTube অডিও ঠিক একবারই বাজবে (watchdog + destroy)
   startYTOnce();
 
   $("#err").textContent="লোড হচ্ছে...";
