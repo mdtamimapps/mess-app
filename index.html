@@ -69,7 +69,7 @@ td{padding:10px;border:1px solid var(--border)}
 </head>
 <body>
 <script>
-const CFG={IMAGES:[],SOUNDS:[],BG_MUSIC:"",ERROR_SOUND:"sounds/wrong.mp3",SUCCESS_SOUND:"sounds/banega_first_5_sec.mp3",
+const CFG={IMAGES:[],SOUNDS:[],BG_MUSIC:"",ERROR_SOUND:"sounds/wrong.mp3",SUCCESS_SOUND:"banega_first_5_sec.mp3",
 GALLERY_IMAGES:Array.from({length:47},(_,i)=>`gallery/${i+1}.jpg`),GALLERY_DELAY:3000,YOUTUBE_VIDEO_ID:"q6e_b0NERCA"};
 const SHEET_API_URL="https://script.google.com/macros/s/AKfycbysDr4cuD104SAUzl19urdFx1OFbyys4YzQlooSuWyrSHcg_KBWM8qW2plOkQI58Svrfw/exec";
 const ID_MAP={"208":"Guru","478":"Lalon","012":"Akash","433":"Pranto","473":"Samiul","197":"Tamim"};
@@ -284,10 +284,7 @@ async function login(){
   });
 }
 
-// অটো রিফ্রেশ প্রতি ১৫ সেকেন্ড
 setInterval(async()=>{if(ME)await loadData()},15000);
-
-// Enter key দিয়ে login
 $("#idIn").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 </script>
 </body>
