@@ -148,14 +148,35 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 <div id="yt-container"><iframe id="yt-iframe" width="560" height="315" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
 
+<!-- ✅ Audio elements (mobile browser এ reliably কাজ করে) -->
+<audio id="successAudio" src="banega_first_5_sec.mp3" preload="auto"></audio>
+<audio id="wrongAudio" src="sounds/wrong.mp3" preload="auto"></audio>
+
 <script>
 const $=s=>document.querySelector(s);
 function setTheme(name){document.documentElement.setAttribute("data-theme",name);localStorage.setItem("theme",name);$("#dropdown").classList.add("hide")}
 document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")||"emerald");
 
 let galleryIdx=0,galleryInterval=null,isMusicPlaying=false;
-const successAudio=new Audio(CFG.SUCCESS_SOUND);successAudio.volume=.6;
-const wrongAudio=new Audio(CFG.ERROR_SOUND);wrongAudio.volume=.5;
+
+// ✅ Audio references from HTML elements
+const successAudio = document.getElementById("successAudio");
+const wrongAudio = document.getElementById("wrongAudio");
+successAudio.volume = 0.6;
+wrongAudio.volume = 0.5;
+
+// 🔍 Debug listeners — console এ দেখবেন কী হচ্ছে
+successAudio.addEventListener("loadedmetadata", () => 
+  console.log("🎵 Success audio loaded, duration:", successAudio.duration.toFixed(1), "sec"));
+successAudio.addEventListener("error", () => 
+  console.error("🎵 Success audio load error:", successAudio.error?.code, successAudio.error?.message));
+successAudio.addEventListener("playing", () => 
+  console.log("▶️ Success audio playing"));
+successAudio.addEventListener("ended", () => 
+  console.log("⏹ Success audio ended"));
+
+wrongAudio.addEventListener("error", () => 
+  console.error("🎵 Wrong audio load error:", wrongAudio.error?.code, wrongAudio.error?.message));
 
 function navTo(id){
   ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
@@ -252,12 +273,24 @@ async function login(){
   // ১. আইডি চেক
   if(!ID_MAP[v]){
     $("#err").textContent="চ্যাঁচ্যাঁ_▶︎ •၊၊||၊|။||||။‌‌‌‌‌၊|• last_3_digit_only";
-    if(CFG.ERROR_SOUND){try{wrongAudio.currentTime=0;wrongAudio.play().catch(e=>console.log("Audio blocked",e))}catch(e){}}
+    if(CFG.ERROR_SOUND){
+      try{
+        wrongAudio.currentTime=0;
+        const p=wrongAudio.play();
+        if(p&&p.then)p.catch(e=>console.error("❌ wrongAudio play rejected:",e.name,e.message));
+      }catch(e){console.error("❌ wrongAudio threw:",e)}
+    }
     return;
   }
 
   // ২. সাকসেস সাউন্ড — await এর আগে (user gesture فعال থাকতে)
-  if(CFG.SUCCESS_SOUND){try{successAudio.currentTime=0;successAudio.play().catch(e=>console.log("Audio blocked",e))}catch(e){}}
+  if(CFG.SUCCESS_SOUND){
+    try{
+      successAudio.currentTime=0;
+      const p=successAudio.play();
+      if(p&&p.then)p.then(()=>console.log("✅ play() resolved")).catch(e=>console.error("❌ successAudio play rejected:",e.name,e.message));
+    }catch(e){console.error("❌ successAudio threw:",e)}
+  }
 
   // ৩. ডেটা লোড
   $("#err").textContent="লোড হচ্ছে...";
