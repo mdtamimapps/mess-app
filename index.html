@@ -245,4 +245,50 @@ function runLoad(done){
   const timer=setInterval(()=>{p+=2;bar.style.width=p+"%";pct.textContent=p+"%";
   if(p>=100){clearInterval(timer);setTimeout(()=>{load.classList.add("hide");done()},300)}},40);
 }
+
 async function login(){
+  const v=$("#idIn").value.trim();
+
+  // ১. আইডি চেক
+  if(!ID_MAP[v]){
+    $("#err").textContent="চ্যাঁচ্যাঁ_▶︎ •၊၊||၊|။||||။‌‌‌‌‌၊|• last_3_digit_only";
+    if(CFG.ERROR_SOUND){try{wrongAudio.currentTime=0;wrongAudio.play().catch(e=>console.log("Audio blocked",e))}catch(e){}}
+    return;
+  }
+
+  // ২. সাকসেস সাউন্ড — await এর আগে (user gesture فعال থাকতে)
+  if(CFG.SUCCESS_SOUND){try{successAudio.currentTime=0;successAudio.play().catch(e=>console.log("Audio blocked",e))}catch(e){}}
+
+  // ৩. ডেটা লোড
+  $("#err").textContent="লোড হচ্ছে...";
+  try{
+    await loadData();
+  }catch(e){
+    console.error("loadData failed:",e);
+    $("#err").textContent="ডেটা লোড ফেইল: "+e.message;
+    return;
+  }
+
+  $("#err").textContent="";
+  ME={id:v,name:ID_MAP[v]};
+
+  // ৪. লোডিং স্ক্রিন + ড্যাশবোর্ড
+  runLoad(()=>{
+    try{
+      $("#idIn").value="";
+      $("#menuBtn").classList.remove("hide");
+      navTo("s-dash");
+      renderAll();
+      console.log("✅ Login success");
+    }catch(e){console.error("❌ Render failed:",e)}
+  });
+}
+
+// অটো রিফ্রেশ প্রতি ১৫ সেকেন্ড
+setInterval(async()=>{if(ME)await loadData()},15000);
+
+// Enter key দিয়ে login
+$("#idIn").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+</script>
+</body>
+</html>
