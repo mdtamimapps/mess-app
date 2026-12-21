@@ -111,19 +111,40 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .fc .angry-sticker{position:absolute;top:24px;right:8px;font-size:1.4rem;z-index:4;animation:angryJitter .6s infinite}
 @keyframes angryJitter{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
 
-/* Dashboard Profile Banner */
+/* Dashboard Profile Banner & Rising Congratulation Text */
 .congrats-banner{
   background:linear-gradient(135deg,#ffd700,#ff9f1c,#ffd700);
   color:#2b1a00;font-weight:900;text-align:center;padding:10px 14px;
   border-radius:14px;margin-bottom:12px;font-size:.95rem;
   box-shadow:0 0 20px rgba(255,215,0,.7);
-  animation:bannerPulse 1.6s infinite alternate;
-  max-width:360px;margin-left:auto;margin-right:auto;
+  animation:bannerRise 1.2s cubic-bezier(.2,.8,.2,1) both, bannerPulse 1.6s 1.2s infinite alternate;
+  max-width:380px;margin-left:auto;margin-right:auto;
 }
+@keyframes bannerRise{0%{opacity:0;transform:translateY(45px) scale(.85)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bannerPulse{from{transform:scale(1)}to{transform:scale(1.03)}}
 .congrats-banner.silver-banner{background:linear-gradient(135deg,#bae6fd,#38bdf8,#bae6fd);color:#082f49;box-shadow:0 0 20px rgba(56,189,248,.7)}
 .congrats-banner.star-banner{background:linear-gradient(135deg,#e9d5ff,#c084fc,#e9d5ff);color:#3b0764;box-shadow:0 0 20px rgba(192,132,252,.7)}
 .congrats-banner.angry-banner{background:linear-gradient(135deg,#fca5a5,#ef4444,#fca5a5);color:#450a0a;box-shadow:0 0 20px rgba(239,68,68,.8)}
-@keyframes bannerPulse{from{transform:scale(1)}to{transform:scale(1.03)}}
+
+/* Floating Rising Popup Text */
+#rank-popup{
+  position:fixed;top:18%;left:50%;transform:translateX(-50%);
+  z-index:10000;pointer-events:none;text-align:center;
+  font-size:clamp(1rem,3.2vw,1.45rem);font-weight:900;
+  padding:12px 24px;border-radius:999px;
+  background:rgba(0,0,0,.78);color:#ffd700;
+  border:2px solid #ffd700;
+  box-shadow:0 0 28px rgba(255,215,0,.85);
+  white-space:nowrap;max-width:94vw;
+  animation:riseAndFade 3.2s ease-out forwards;
+}
+@keyframes riseAndFade{
+  0%{opacity:0;transform:translate(-50%,40px) scale(.75)}
+  15%{opacity:1;transform:translate(-50%,0) scale(1.05)}
+  25%{transform:translate(-50%,-4px) scale(1)}
+  78%{opacity:1;transform:translate(-50%,-26px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-65px) scale(.95)}
+}
 
 #modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
 .menu-btn{position:absolute;top:16px;right:16px;background:var(--panel2);border:1px solid var(--border);color:var(--accent);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;z-index:30}
@@ -184,9 +205,9 @@ td{padding:10px;border:1px solid var(--border)}
 <body>
 <script>
 const CFG={
-  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=4",
-  ERROR_SOUND:"sounds/wrong.mp3?v=4",
-  GALLERY_MUSIC:"music/music.mp3?v=4",
+  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=5",
+  ERROR_SOUND:"sounds/wrong.mp3?v=5",
+  GALLERY_MUSIC:"music/music.mp3?v=5",
   CONGRATS_SOUND:"congratulation.mp3",
   ANGRY_SOUND:"Angry scream - Sound Effect 2019.mp3",
   TWINKLE_SOUND:"Twinkling Stars Sound Effect.mp3",
@@ -214,9 +235,9 @@ const TIERS=[[150,"লেজেন্ডারি","linear-gradient(135deg,#d1fa
 const RANK_CONFIG={
   "433": { rank:1, title:"👑👑 CONGRATULATIONS 1ST BOY 👑👑", short:"1ST BOY 👑👑", type:"legendary", cardClass:"legendary-card", ribbonClass:"legendary-card", sound:"congrats", badge:"👑👑" },
   "012": { rank:2, title:"🎉 CONGRATULATIONS 2ND BOY 🎉", short:"2ND BOY 🏆", type:"legendary", cardClass:"legendary-card", ribbonClass:"legendary-card", sound:"congrats", badge:"🏆" },
-  "473": { rank:3, title:"🥉 3RD BOY 🥉", short:"3RD BOY 🥉", type:"sunlight", cardClass:"silver-card", ribbonClass:"silver-card", sound:"rare", badge:"🥉" },
-  "197": { rank:3, title:"🥉 3RD BOY 🥉", short:"3RD BOY 🥉", type:"sunlight", cardClass:"silver-card", ribbonClass:"silver-card", sound:"rare", badge:"🥉" },
-  "478": { rank:4, title:"4️⃣ 4TH BOY ✨", short:"4TH BOY ✨", type:"stars", cardClass:"star-card", ribbonClass:"star-card", sound:"twinkle", badge:"🌟" },
+  "473": { rank:3, title:"🥉 CONGRATULATIONS 3RD BOY 🥉", short:"3RD BOY 🥉", type:"sunlight", cardClass:"silver-card", ribbonClass:"silver-card", sound:"rare", badge:"🥉" },
+  "197": { rank:3, title:"🥉 CONGRATULATIONS 3RD BOY 🥉", short:"3RD BOY 🥉", type:"sunlight", cardClass:"silver-card", ribbonClass:"silver-card", sound:"rare", badge:"🥉" },
+  "478": { rank:4, title:"4️⃣ CONGRATULATIONS 4TH BOY ✨", short:"4TH BOY ✨", type:"stars", cardClass:"star-card", ribbonClass:"star-card", sound:"twinkle", badge:"🌟" },
   "208": { rank:99, title:"😡 UR LAST BOY! 🔥", short:"LAST BOY 😡🔥", type:"angry", cardClass:"angry-card", ribbonClass:"angry-card", sound:"angry", badge:"😡" }
 };
 let MEMBERS=[],SUMMARY={},BAZAR=[],BASA=[],LENDEN=[],MEAL_HEADERS=[],DAILY_MEALS=[],ME=null;
@@ -334,15 +355,16 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 <div id="sunlight-rays"></div>
 <div id="fx-overlay"></div>
+<div id="rank-popup" class="hide"></div>
 
 <!-- Audio files -->
-<audio id="successAudio" src="banega_first_5_sec.mp3?v=4" preload="auto"></audio>
-<audio id="wrongAudio" src="sounds/wrong.mp3?v=4" preload="auto"></audio>
+<audio id="successAudio" src="banega_first_5_sec.mp3?v=5" preload="auto"></audio>
+<audio id="wrongAudio" src="sounds/wrong.mp3?v=5" preload="auto"></audio>
 <audio id="congratsAudio" src="congratulation.mp3" preload="auto"></audio>
 <audio id="angryAudio" src="Angry scream - Sound Effect 2019.mp3" preload="auto"></audio>
 <audio id="rareAudio" preload="auto"></audio>
 <audio id="twinkleAudio" src="Twinkling Stars Sound Effect.mp3" preload="auto"></audio>
-<audio id="galleryMusic" src="music/music.mp3?v=4" loop preload="auto"></audio>
+<audio id="galleryMusic" src="music/music.mp3?v=5" loop preload="auto"></audio>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -444,7 +466,7 @@ function stopAllAudio(){
   if(btn) btn.innerHTML = "🎵 মিউজিক চালু করুন";
 }
 
-/* Intro audio promise: resolves only when banega_first_5_sec.mp3 ends (or safe timeout) */
+/* Intro audio promise: resolves ONLY when banega_first_5_sec.mp3 ends */
 function playIntroAndWait(){
   return new Promise((resolve)=>{
     let done = false;
@@ -468,7 +490,6 @@ function playIntroAndWait(){
       if(p && p.catch){
         p.catch(e=>{
           console.warn("Intro audio play blocked:", e.message);
-          // Give short grace if blocked so UI doesn't hang too long
           setTimeout(finish, 800);
         });
       }
@@ -477,15 +498,14 @@ function playIntroAndWait(){
       setTimeout(finish, 800);
     }
 
-    // Safety timeout: if duration known, duration + 1200ms; else 6500ms
     const durMs = (isFinite(successAudio.duration) && successAudio.duration > 0)
-      ? successAudio.duration * 1000 + 1200
+      ? (successAudio.duration * 1000 + 600)
       : 6500;
     const safety = setTimeout(finish, durMs);
   });
 }
 
-/* Loading bar promise */
+/* Loading bar promise: FIXED to hide #load at 100% */
 function runLoadPromise(){
   return new Promise((resolve)=>{
     const load = $("#load"), bar = $("#bar"), pct = $("#pct");
@@ -494,15 +514,18 @@ function runLoadPromise(){
     bar.style.width = "0%";
     pct.textContent = "0%";
     const timer = setInterval(()=>{
-      p += 2;
+      p += 4;
       if(p > 100) p = 100;
       bar.style.width = p + "%";
       pct.textContent = p + "%";
       if(p >= 100){
         clearInterval(timer);
-        setTimeout(()=>resolve(), 250);
+        setTimeout(()=>{
+          load.classList.add("hide"); // ✅ FIXED: hide overlay!
+          resolve();
+        }, 250);
       }
-    }, 35);
+    }, 45);
   });
 }
 
@@ -519,7 +542,6 @@ function toggleGalleryMusic(){
 /* ================= FX SYSTEM ================= */
 let fxInterval = null;
 let fxType = null;
-let memberSoundPlayed = false;
 
 function clearFX(){
   if(fxInterval){ clearInterval(fxInterval); fxInterval = null; }
@@ -528,6 +550,22 @@ function clearFX(){
   const rays = $("#sunlight-rays");
   if(rays) rays.classList.remove("active");
   document.body.classList.remove("shake");
+  const popup = $("#rank-popup");
+  if(popup){
+    popup.classList.add("hide");
+    popup.textContent = "";
+  }
+}
+
+function showRisingPopup(text){
+  const popup = $("#rank-popup");
+  if(!popup) return;
+  popup.textContent = text;
+  popup.classList.remove("hide");
+  popup.style.animation = "none";
+  void popup.offsetWidth; // reflow to restart animation
+  popup.style.animation = "riseAndFade 3.2s ease-out forwards";
+  setTimeout(()=>{ popup.classList.add("hide"); }, 3300);
 }
 
 function createParticle(emoji, opts={}){
@@ -569,6 +607,10 @@ function startMemberFX(id, name, playSound=true){
   clearFX();
   const cfg = RANK_CONFIG[id] || { type:"normal" };
   fxType = cfg.type;
+
+  if(cfg.title){
+    showRisingPopup(cfg.title);
+  }
 
   if(playSound){
     if(cfg.sound === "congrats"){
@@ -641,6 +683,7 @@ function prevImage(){ galleryIdx=(galleryIdx-1+CFG.GALLERY_IMAGES.length)%CFG.GA
 
 /* ================= NAVIGATION ================= */
 function navTo(id){
+  $("#load").classList.add("hide"); // ensure loading overlay is never blocking
   ["s-login","s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
   $("#"+id).classList.remove("hide");
   $("#dropdown").classList.add("hide");
@@ -655,11 +698,11 @@ function navTo(id){
 /* ================= LOGOUT ================= */
 function logout(){
   ME = null;
-  memberSoundPlayed = false;
   clearFX();
   stopAllAudio();
   if(galleryInterval){ clearInterval(galleryInterval); galleryInterval=null; }
   ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
+  $("#load").classList.add("hide");
   $("#s-login").classList.remove("hide");
   $("#menuBtn").classList.add("hide");
   $("#dropdown").classList.add("hide");
@@ -814,8 +857,7 @@ async function login(){
 
   isLoggingIn = true;
   clearFX();
-  stopAllAudio(); // make sure nothing mixes
-  memberSoundPlayed = false;
+  stopAllAudio();
 
   $("#err").textContent = "";
 
@@ -825,19 +867,20 @@ async function login(){
   const dataP  = loadData().catch(e => { console.error("loadData failed:", e); });
 
   // 2. Wait until ALL THREE complete:
-  //    - intro audio (banega_first_5_sec.mp3) ends
-  //    - loading bar hits 100%
+  //    - banega_first_5_sec.mp3 completely ends
+  //    - loading bar hits 100% AND hides #load
   //    - data loaded
   await Promise.all([introP, loadP, dataP]);
 
-  // 3. Now show profile & trigger member-specific FX
+  // 3. Now hide login, show dashboard & profile
+  $("#load").classList.add("hide");
   ME = { id:v, name:ID_MAP[v] };
   $("#idIn").value = "";
   $("#menuBtn").classList.remove("hide");
   navTo("s-dash");
   renderAll();
 
-  // Small tick so UI paints first, then play user's rank sound + FX
+  // 4. Trigger member-specific FX & sound ONLY after intro audio is done
   setTimeout(()=>{
     startMemberFX(ME.id, ME.name, true);
     console.log("✅ Login success — profile FX started after intro audio finished");
