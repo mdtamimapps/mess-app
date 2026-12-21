@@ -121,41 +121,75 @@ td{padding:10px;border:1px solid var(--border)}
 #yt-container{position:fixed;width:1px;height:1px;top:-10px;left:-10px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden}
 #yt-container *{width:1px!important;height:1px!important}
 
-/* ========== CLOCK + POPUP LAYOUT ========== */
-.login-grid{display:flex;justify-content:center;align-items:stretch;gap:16px;flex-wrap:wrap;margin-bottom:14px}
-.login-grid .clock-card{margin:0;flex:0 1 360px;width:100%;max-width:360px}
-
-.clock-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:14px 16px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;text-align:center;position:relative;overflow:hidden}
-.clock-card::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 60%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.6}
+/* ========== UNIFIED CLOCK + VIDEO SCREEN + COUNTDOWN CARD ========== */
+.clock-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:22px;
+  padding:14px 16px 16px;margin:0 auto 14px;max-width:380px;width:100%;
+  backdrop-filter:blur(10px);box-shadow:0 10px 28px #0005;
+  text-align:center;position:relative;overflow:hidden;
+}
+.clock-card::before{
+  content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 60%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.65;
+}
 .clock-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;position:relative;z-index:1}
 .clock-mode-label{font-size:.72rem;color:var(--muted);letter-spacing:1.5px;font-weight:700}
 .clock-switch-btn{width:auto;margin:0;padding:6px 14px;border-radius:20px;font-size:.75rem;background:var(--panel2);color:var(--accent);border:1px solid var(--accent);font-weight:700;transition:.2s}
 .clock-switch-btn:hover{background:var(--accent);color:var(--btn-text)}
-.clock-body{display:flex;justify-content:center;align-items:center;min-height:190px;position:relative;z-index:1}
-.analog-clock svg{filter:drop-shadow(0 0 14px rgba(46,230,168,.25));display:block}
-.digital-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 0}
-.dig-time{font-size:2.2rem;font-weight:900;letter-spacing:2px;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(46,230,168,.4);line-height:1.1}
-.dig-period{font-size:.85rem;color:var(--muted);font-weight:700;letter-spacing:3px}
-.clock-date{margin-top:8px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:8px;position:relative;z-index:1}
 
-/* Popup Video & Countdown Card (Local MP4) */
-.popup-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:12px;max-width:320px;width:100%;flex:0 1 320px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden}
-.popup-card::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 60%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.6}
-.popup-head{font-size:.78rem;font-weight:800;color:var(--accent);letter-spacing:1px;margin-bottom:8px;position:relative;z-index:1}
-.popup-video-wrap{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#000;position:relative;z-index:1;margin-bottom:8px;display:flex;align-items:center;justify-content:center}
-.popup-video-wrap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.popup-title{font-size:.82rem;font-weight:800;color:var(--text);margin-bottom:8px;line-height:1.35;position:relative;z-index:1}
-.countdown-label{font-size:.72rem;color:var(--muted);margin-bottom:6px;position:relative;z-index:1}
-.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;position:relative;z-index:1}
+/* গোল ঘড়ির স্ক্রিন (ভিডিও + ঘড়ি একই জায়গায়) */
+.watch-screen{
+  position:relative;width:205px;height:205px;margin:4px auto 6px;
+  border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,var(--panel2),var(--panel-solid));
+  border:3px solid var(--accent);
+  box-shadow:0 0 26px rgba(46,230,168,.28), inset 0 0 18px rgba(0,0,0,.65);
+  cursor:pointer;
+}
+.clock-layer{
+  position:absolute;inset:0;z-index:4;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(.92);
+  transition:opacity 1.3s ease, transform 1.3s ease;
+  pointer-events:none;
+}
+.video-layer{
+  position:absolute;inset:0;z-index:3;
+  background:#000;opacity:1;
+  transition:opacity 1.2s ease;
+}
+.video-layer video,.video-layer iframe{
+  width:100%;height:100%;object-fit:cover;display:block;border:0;background:#000;
+}
+/* ধাপ ২: মিডিয়াম/হালকা ব্লেন্ড */
+.watch-screen.phase-mid .video-layer{opacity:.45}
+.watch-screen.phase-mid .clock-layer{opacity:.68;transform:scale(.96)}
+/* ধাপ ৩: স্পষ্ট ঘড়ি (ভিডিও ভিজ্যুয়ালি হাইড, অডিও লগইন পর্যন্ত চলতে পারে) */
+.watch-screen.phase-clear .video-layer{opacity:0;pointer-events:none}
+.watch-screen.phase-clear .clock-layer{opacity:1;transform:scale(1);pointer-events:auto}
+
+.analog-clock svg{filter:drop-shadow(0 0 12px rgba(46,230,168,.25));display:block}
+.digital-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px}
+.dig-time{font-size:2rem;font-weight:900;letter-spacing:1.5px;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(46,230,168,.4);line-height:1.1}
+.dig-period{font-size:.8rem;color:var(--muted);font-weight:700;letter-spacing:3px}
+.clock-date{margin-top:6px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:8px;position:relative;z-index:1}
+
+/* কাউন্টডাউন সেকশন — ঘড়ির নিচেই */
+.countdown-section{
+  margin-top:10px;padding-top:10px;
+  border-top:1px dashed var(--border);
+  position:relative;z-index:1;
+}
+.countdown-title{font-size:.8rem;font-weight:800;color:var(--accent);margin-bottom:4px;letter-spacing:.5px}
+.countdown-desc{font-size:.78rem;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.35}
+.countdown-label{font-size:.7rem;color:var(--muted);margin-bottom:6px}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
 .cd-box{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center}
 .cd-box b{font-size:1.05rem;font-weight:900;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
 .cd-box span{font-size:.6rem;color:var(--muted);margin-top:2px}
-.popup-note{font-size:.65rem;color:var(--muted);margin-top:8px;position:relative;z-index:1}
-
-@media(max-width:760px){
-  .login-grid{flex-direction:column;align-items:center}
-  .popup-card{max-width:360px;flex:0 1 auto}
-}
+.popup-note{font-size:.65rem;color:var(--muted);margin-top:7px}
 
 /* ========== FX OVERLAY ========== */
 #fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
@@ -172,10 +206,19 @@ td{padding:10px;border:1px solid var(--border)}
 <body>
 <script>
 const CFG={
-  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=7",
-  ERROR_SOUND:"sounds/wrong.mp3?v=7",
+  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=9",
+  ERROR_SOUND:"sounds/wrong.mp3?v=9",
   YOUTUBE_VIDEO_ID:"q6e_b0NERCA",
-  POPUP_VIDEO_LOCAL: encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4"),
+  POPUP_YT_ID:"ciBnbRssHno",
+  POPUP_VIDEO_CANDIDATES:[
+    "popup.mp4",
+    "popup-video.mp4",
+    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFC")),
+    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFD")),
+    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFC")),
+    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFD")),
+    encodeURIComponent("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4")
+  ],
   CONGRATS_SOUND:"congratulation.mp3",
   ANGRY_SOUND:"Angry scream - Sound Effect 2019.mp3",
   TWINKLE_SOUND:"Twinkling Stars Sound Effect.mp3",
@@ -261,24 +304,29 @@ function getRankInfo(m, list = MEMBERS){
     <h1>La_familia_de_seis_hermanos</h1>
     <div class="sub">মেস ম্যানেজমেন্ট সিস্টেম</div>
 
-    <div class="login-grid">
-      <!-- CLOCK CARD -->
-      <div class="clock-card" id="clockCard">
-        <div class="clock-top">
-          <span class="clock-mode-label" id="clockModeLabel">🕒 ANALOG WATCH</span>
-          <button class="clock-switch-btn" onclick="toggleClockMode()" id="clockSwitchBtn">Digital →</button>
+    <!-- UNIFIED CLOCK + VIDEO + COUNTDOWN CARD -->
+    <div class="clock-card" id="clockCard">
+      <div class="clock-top">
+        <span class="clock-mode-label" id="clockModeLabel">🕒 ANALOG WATCH</span>
+        <button class="clock-switch-btn" onclick="toggleClockMode()" id="clockSwitchBtn">Digital →</button>
+      </div>
+
+      <!-- গোল স্ক্রিন: এখানেই প্রথমে ভিডিও, তারপর মিডিয়াম ব্লেন্ড, শেষে স্পষ্ট ঘড়ি -->
+      <div class="watch-screen" id="watchScreen" onclick="onWatchScreenTap()">
+        <div class="video-layer" id="popupVideoLayer">
+          <video id="popupVideo" playsinline loop preload="auto"></video>
         </div>
-        <div class="clock-body">
+        <div class="clock-layer" id="clockLayer">
           <div class="analog-clock" id="analogClock">
-            <svg viewBox="0 0 200 200" width="185" height="185">
+            <svg viewBox="0 0 200 200" width="188" height="188">
               <defs>
                 <radialGradient id="clockFace" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="var(--panel2)"/>
                   <stop offset="100%" stop-color="var(--panel-solid)"/>
                 </radialGradient>
               </defs>
-              <circle cx="100" cy="100" r="92" fill="url(#clockFace)" stroke="var(--accent)" stroke-width="3"/>
-              <circle cx="100" cy="100" r="84" fill="none" stroke="var(--border)" stroke-width="1"/>
+              <circle cx="100" cy="100" r="96" fill="url(#clockFace)"/>
+              <circle cx="100" cy="100" r="88" fill="none" stroke="var(--border)" stroke-width="1"/>
               <g id="clockTicks"></g>
               <line id="hourHand" x1="100" y1="100" x2="100" y2="58" stroke="var(--text)" stroke-width="5" stroke-linecap="round" transform="rotate(0 100 100)"/>
               <line id="minHand" x1="100" y1="100" x2="100" y2="38" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" transform="rotate(0 100 100)"/>
@@ -292,16 +340,14 @@ function getRankInfo(m, list = MEMBERS){
             <div class="dig-period" id="digPeriod">AM</div>
           </div>
         </div>
-        <div class="clock-date" id="clockDate">তারিখ লোড হচ্ছে...</div>
       </div>
 
-      <!-- POPUP VIDEO + COUNTDOWN CARD (ঘড়ির পাশে) -->
-      <div class="popup-card hide" id="offPopup">
-        <div class="popup-head">🎬 ছুটির ঘোষণা</div>
-        <div class="popup-video-wrap" id="popupVideoWrap">
-          <video id="popupVideo" playsinline loop preload="auto"></video>
-        </div>
-        <div class="popup-title">🏠 ২৫ ডিসেম্বর থেকে varsity OFF — সবাই বাড়ি যাবো!</div>
+      <div class="clock-date" id="clockDate">তারিখ লোড হচ্ছে...</div>
+
+      <!-- কাউন্টডাউন ঠিক ঘড়ির নিচে -->
+      <div class="countdown-section hide" id="offPopup">
+        <div class="countdown-title">🎬 ছুটির ঘোষণা</div>
+        <div class="countdown-desc">🏠 ২৫ ডিসেম্বর থেকে varsity OFF — সবাই বাড়ি যাবো!</div>
         <div class="countdown-label">⏳ বাড়ি যাওয়ার বাকি সময়:</div>
         <div class="countdown" id="countdown">
           <div class="cd-box"><b id="cd-d">০০</b><span>দিন</span></div>
@@ -309,7 +355,7 @@ function getRankInfo(m, list = MEMBERS){
           <div class="cd-box"><b id="cd-m">০০</b><span>মিনিট</span></div>
           <div class="cd-box"><b id="cd-s">০০</b><span>সেকেন্ড</span></div>
         </div>
-        <div class="popup-note">🎵 ভিডিও চলছে — প্রবেশ করলে অটো বন্ধ হবে</div>
+        <div class="popup-note">🎵 প্রবেশ করলে ভিডিও ও অডিও বন্ধ হবে</div>
       </div>
     </div>
 
@@ -364,8 +410,8 @@ function getRankInfo(m, list = MEMBERS){
 <div id="yt-container"><iframe id="yt-iframe" width="560" height="315" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
 
 <!-- Audio files -->
-<audio id="successAudio" src="banega_first_5_sec.mp3?v=7" preload="auto"></audio>
-<audio id="wrongAudio" src="sounds/wrong.mp3?v=7" preload="auto"></audio>
+<audio id="successAudio" src="banega_first_5_sec.mp3?v=9" preload="auto"></audio>
+<audio id="wrongAudio" src="sounds/wrong.mp3?v=9" preload="auto"></audio>
 <audio id="congratsAudio" src="congratulation.mp3" preload="auto"></audio>
 <audio id="angryAudio" preload="auto"></audio>
 <audio id="rareAudio" preload="auto"></audio>
@@ -489,20 +535,29 @@ function toggleGalleryMusic(){
   }
 }
 
-/* ================= POPUP VIDEO (LOCAL MP4) + COUNTDOWN (25 DEC MIDNIGHT) ================= */
+/* ================= WATCH SCREEN VIDEO -> BLEND -> CLEAR CLOCK + COUNTDOWN ================= */
 let popupClosed = false;
 let popupCountdownTimer = null;
+let popupCandidateIdx = 0;
+let popupUsingYouTube = false;
+let phaseTimerMid = null;
+let phaseTimerClear = null;
 
 function getOffTargetDate(){
   const now = new Date();
   const year = now.getFullYear();
-  // 25 December 23:59:59 (রাত ১২টা পর্যন্ত)
   const target = new Date(year, 11, 25, 23, 59, 59);
   if(now > target) return null;
   return target;
 }
 
+function clearPhaseTimers(){
+  if(phaseTimerMid){ clearTimeout(phaseTimerMid); phaseTimerMid = null; }
+  if(phaseTimerClear){ clearTimeout(phaseTimerClear); phaseTimerClear = null; }
+}
+
 function stopPopupVideo(){
+  clearPhaseTimers();
   const v = document.getElementById("popupVideo");
   if(v){
     try{
@@ -513,6 +568,10 @@ function stopPopupVideo(){
       v.load();
     }catch(e){}
   }
+  const yt = document.getElementById("popupYtIframe");
+  if(yt){
+    try{ yt.src = ""; }catch(e){}
+  }
 }
 
 function stopAndClosePopupVideo(){
@@ -521,17 +580,72 @@ function stopAndClosePopupVideo(){
   if(popupCountdownTimer){ clearInterval(popupCountdownTimer); popupCountdownTimer = null; }
   const pop = $("#offPopup");
   if(pop) pop.classList.add("hide");
+  const ws = document.getElementById("watchScreen");
+  if(ws){
+    ws.classList.remove("phase-mid");
+    ws.classList.add("phase-clear");
+  }
 }
 
-function tryPlayPopupVideo(){
+function setPhase(phase){
+  const ws = document.getElementById("watchScreen");
+  if(!ws) return;
+  ws.classList.remove("phase-mid","phase-clear");
+  if(phase === "mid") ws.classList.add("phase-mid");
+  if(phase === "clear") ws.classList.add("phase-clear");
+}
+
+function scheduleWatchPhases(){
+  clearPhaseTimers();
+  setPhase("video"); // প্রথমে শুধু ভিডিও
+  // ২.৬ সেকেন্ড পর: হালকা/মিডিয়াম ব্লেন্ড (ঘড়ি ও ভিডিও একসাথে দেখা যাবে)
+  phaseTimerMid = setTimeout(()=>{
+    if(!popupClosed) setPhase("mid");
+  }, 2600);
+  // ৫.৪ সেকেন্ড পর: স্পষ্ট ঘড়ি (ভিডিও ভিজ্যুয়ালি মিলিয়ে যাবে, অডিও লগইন পর্যন্ত চলতে থাকবে)
+  phaseTimerClear = setTimeout(()=>{
+    if(!popupClosed) setPhase("clear");
+  }, 5400);
+}
+
+function onWatchScreenTap(){
+  if(popupClosed) return;
   const v = document.getElementById("popupVideo");
-  if(!v || popupClosed) return;
+  if(v && v.muted){
+    v.muted = false;
+    v.volume = 1;
+    v.play().catch(()=>{});
+  } else {
+    // ট্যাপ করলে সরাসরি স্পষ্ট ঘড়িতে চলে যাবে
+    clearPhaseTimers();
+    setPhase("clear");
+  }
+}
+
+function fallbackToYouTubePopup(){
+  if(popupClosed || popupUsingYouTube) return;
+  popupUsingYouTube = true;
+  const layer = document.getElementById("popupVideoLayer");
+  if(!layer) return;
+  layer.innerHTML = '<iframe id="popupYtIframe" src="https://www.youtube.com/embed/'+CFG.POPUP_YT_ID+'?autoplay=1&mute=0&controls=0&rel=0&playsinline=1&loop=1&playlist='+CFG.POPUP_YT_ID+'" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+}
+
+function tryNextLocalCandidate(){
+  if(popupClosed || popupUsingYouTube) return;
+  const v = document.getElementById("popupVideo");
+  if(!v) return;
+  if(popupCandidateIdx >= CFG.POPUP_VIDEO_CANDIDATES.length){
+    fallbackToYouTubePopup();
+    return;
+  }
+  const src = CFG.POPUP_VIDEO_CANDIDATES[popupCandidateIdx++];
+  v.src = src;
+  v.load();
   v.muted = false;
   v.volume = 1;
   const p = v.play();
   if(p && p.catch){
     p.catch(()=>{
-      // অটো-প্লে ব্লক হলে মিউট করে চালু রাখবো, পরের ট্যাপে সাউন্ড চালু হবে
       v.muted = true;
       v.play().catch(()=>{});
     });
@@ -539,9 +653,9 @@ function tryPlayPopupVideo(){
 }
 
 function unlockPopupAudio(){
+  if(popupClosed) return;
   const v = document.getElementById("popupVideo");
-  if(!v || popupClosed) return;
-  if(v.muted){
+  if(v && v.src && v.muted){
     v.muted = false;
     v.volume = 1;
     v.play().catch(()=>{});
@@ -551,22 +665,36 @@ function unlockPopupAudio(){
 function initPopupAndCountdown(){
   const target = getOffTargetDate();
   const pop = $("#offPopup");
+  const layer = document.getElementById("popupVideoLayer");
+
   if(!target){
+    // ২৫ ডিসেম্বর রাত ১২টার পর: ভিডিও/কাউন্টডাউন থাকবে না, শুধু স্পষ্ট ঘড়ি
     if(pop) pop.classList.add("hide");
+    if(layer) layer.innerHTML = "";
     stopAndClosePopupVideo();
+    setPhase("clear");
     return;
   }
+
   popupClosed = false;
+  popupUsingYouTube = false;
+  popupCandidateIdx = 0;
   if(pop) pop.classList.remove("hide");
 
-  const v = document.getElementById("popupVideo");
-  if(v && !v.dataset.loadedVideo){
-    v.dataset.loadedVideo = "1";
-    v.src = CFG.POPUP_VIDEO_LOCAL;
-    v.load();
+  if(layer){
+    layer.innerHTML = '<video id="popupVideo" playsinline loop preload="auto"></video>';
   }
-  tryPlayPopupVideo();
+  const v = document.getElementById("popupVideo");
+  if(v){
+    v.addEventListener("error", ()=>{
+      if(!popupClosed && !popupUsingYouTube){
+        setTimeout(tryNextLocalCandidate, 150);
+      }
+    });
+    tryNextLocalCandidate();
+  }
 
+  scheduleWatchPhases();
   updateCountdown();
   if(popupCountdownTimer) clearInterval(popupCountdownTimer);
   popupCountdownTimer = setInterval(updateCountdown, 1000);
@@ -595,7 +723,6 @@ function updateCountdown(){
   if(cdS) cdS.textContent = toBn(s, 2);
 }
 
-// প্রথম যেকোনো ট্যাপ/ক্লিকেই সাউন্ড আনমিউট হবে
 window.addEventListener('pointerdown', unlockPopupAudio, { once: true });
 
 /* ================= FX SYSTEM ================= */
@@ -964,7 +1091,6 @@ function renderAll(){
 let isLoggingIn = false;
 async function login(){
   if(isLoggingIn) return;
-  // ✅ প্রবেশ ক্লিক করলেই লোকাল পপআপ ভিডিও/অডিও সাথে সাথে বন্ধ
   stopAndClosePopupVideo();
 
   const v=$("#idIn").value.trim();
@@ -980,7 +1106,6 @@ async function login(){
   stopAllAudio();
   $("#err").textContent = "";
 
-  // Play intro audio
   try{
     successAudio.pause();
     successAudio.currentTime = 0;
@@ -1039,7 +1164,6 @@ setInterval(updateClock, 100);
 setInterval(async()=>{if(ME)await loadData()},15000);
 $("#idIn").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 
-// Init popup & countdown on home page load
 initPopupAndCountdown();
 </script>
 </body>
