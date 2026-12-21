@@ -19,7 +19,7 @@ body.shake{animation:bodyShake .45s ease-in-out}
 .hide{display:none!important}
 h1{margin:8px 0 2px;text-align:center;font-size:1.3rem;color:var(--accent);letter-spacing:1px}
 .sub{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:14px}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 auto 14px;max-width:380px;width:100%;backdrop-filter:blur(10px)}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;backdrop-filter:blur(10px)}
 input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:1rem;outline:none}
 input:focus{border-color:var(--accent)}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--btn-text);font-weight:800;width:100%;margin-top:10px}
@@ -30,13 +30,13 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;justify-items:center}
 
 /* Opening Load Screen */
-#load{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,var(--panel-solid),var(--bg2));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:20px;overflow:hidden}
+#load{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,var(--panel-solid),var(--bg2));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;gap:20px;overflow:hidden}
 .opening-pic{width:200px;height:200px;border-radius:20px;object-fit:cover;border:4px solid var(--accent);box-shadow:0 0 30px var(--accent);animation:pop .8s ease both}
 .opening-text{font-family:'Cinzel',serif;font-size:clamp(1rem,5vw,1.4rem);color:var(--accent);text-align:center;letter-spacing:1px;padding:0 15px;line-height:1.5;animation:slideUpFade 1.5s ease-out}
 @keyframes slideUpFade{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .bar{width:min(320px,80vw);height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .1s linear}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 #pct{font-weight:700;color:var(--accent);font-size:1.1rem}
 
 /* Member Cards */
@@ -121,7 +121,7 @@ td{padding:10px;border:1px solid var(--border)}
 #yt-container{position:fixed;width:1px;height:1px;top:-10px;left:-10px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden}
 #yt-container *{width:1px!important;height:1px!important}
 
-/* ========== UNIFIED CLOCK + VIDEO + COUNTDOWN CARD ========== */
+/* ========== UNIFIED CLOCK + VIDEO SCREEN + COUNTDOWN CARD ========== */
 .clock-card{
   background:var(--panel);border:1px solid var(--border);border-radius:22px;
   padding:14px 16px 16px;margin:0 auto 14px;max-width:380px;width:100%;
@@ -139,57 +139,41 @@ td{padding:10px;border:1px solid var(--border)}
 .clock-switch-btn{width:auto;margin:0;padding:6px 14px;border-radius:20px;font-size:.75rem;background:var(--panel2);color:var(--accent);border:1px solid var(--accent);font-weight:700;transition:.2s}
 .clock-switch-btn:hover{background:var(--accent);color:var(--btn-text)}
 
-/* গোল স্ক্রিন: ভিডিও নিচে চলবে, HTML/CSS ঘড়ি উপরে স্পষ্ট থাকবে */
+/* গোল ঘড়ির স্ক্রিন (ভিডিও + ঘড়ি একই জায়গায়) */
 .watch-screen{
-  position:relative;width:210px;height:210px;margin:4px auto 8px;
+  position:relative;width:205px;height:205px;margin:4px auto 6px;
   border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 50% 50%,#12362b,#071a14);
-  border:3.5px solid var(--accent);
-  box-shadow:0 0 26px rgba(46,230,168,.35), inset 0 0 22px rgba(0,0,0,.75);
+  background:radial-gradient(circle at 50% 50%,var(--panel2),var(--panel-solid));
+  border:3px solid var(--accent);
+  box-shadow:0 0 26px rgba(46,230,168,.28), inset 0 0 18px rgba(0,0,0,.65);
   cursor:pointer;
-}
-.video-layer{
-  position:absolute;inset:0;z-index:2;
-  background:#000;opacity:0.95;
-  transition:opacity 1.4s ease;
-}
-.video-layer video,.video-layer iframe{
-  width:100%;height:100%;object-fit:cover;display:block;border:0;background:#000;
 }
 .clock-layer{
   position:absolute;inset:0;z-index:4;
   display:flex;align-items:center;justify-content:center;
-  opacity:1;transform:scale(1);
-  transition:opacity .8s ease, transform .8s ease;
+  opacity:0;transform:scale(.92);
+  transition:opacity 1.3s ease, transform 1.3s ease;
   pointer-events:none;
 }
-/* ৬ সেকেন্ড পর ভিডিও হালকা/মিডিয়াম (ফেড) হবে, ঘড়ি আরও স্পষ্ট থাকবে — ভিডিও চলতে থাকবে */
-.watch-screen.phase-medium .video-layer{opacity:0.38}
-.watch-screen.phase-medium .clock-layer{opacity:1;transform:scale(1.02)}
-.watch-screen.no-video .video-layer{display:none}
-
-/* Pure HTML/CSS Analog Clock (কোনো SVG নেই, তাই কখনো ভাঙবে না) */
-.analog-clock{position:relative;width:196px;height:196px;border-radius:50%;background:rgba(0,0,0,0.26);box-shadow:inset 0 0 12px rgba(0,0,0,0.75)}
-.analog-clock .inner-ring{position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(255,255,255,0.28)}
-.tick-wrap{position:absolute;inset:0;border-radius:50%}
-.tick{position:absolute;top:5px;left:50%;transform:translateX(-50%);border-radius:2px}
-.tick.major{width:2.5px;height:9px;background:#ffffff;opacity:.95}
-.tick.minor{width:1.2px;height:5px;background:var(--accent);opacity:.65}
-.num-wrap{position:absolute;inset:0}
-.num{position:absolute;top:22px;left:50%;margin-left:-12px;width:24px;text-align:center;font-size:13px;font-weight:900;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000,0 0 6px #000;line-height:1}
-.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:99px;z-index:6}
-.hour-hand{width:5.5px;height:52px;margin-left:-2.75px;background:#ffffff;box-shadow:0 0 6px rgba(0,0,0,.8)}
-.min-hand{width:3.8px;height:72px;margin-left:-1.9px;background:var(--accent);box-shadow:0 0 8px rgba(46,230,168,.6)}
-.sec-hand{width:2px;height:84px;margin-left:-1px;background:#ff3b5c;z-index:8;box-shadow:0 0 6px rgba(255,59,92,.8)}
-.center-cap{position:absolute;top:50%;left:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--accent);border:2px solid #000;z-index:9}
-
-.digital-clock{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 16px;
-  background:rgba(0,0,0,.62);border:1px solid var(--accent);border-radius:16px;
-  backdrop-filter:blur(4px);
+.video-layer{
+  position:absolute;inset:0;z-index:3;
+  background:#000;opacity:1;
+  transition:opacity 1.2s ease;
 }
-.dig-time{font-size:1.9rem;font-weight:900;letter-spacing:1.5px;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(46,230,168,.5),0 2px 4px #000;line-height:1.1}
-.dig-period{font-size:.8rem;color:var(--text);font-weight:700;letter-spacing:3px}
+.video-layer video,.video-layer iframe{
+  width:100%;height:100%;object-fit:cover;display:block;border:0;background:#000;
+}
+/* ধাপ ২: মিডিয়াম/হালকা ব্লেন্ড */
+.watch-screen.phase-mid .video-layer{opacity:.45}
+.watch-screen.phase-mid .clock-layer{opacity:.68;transform:scale(.96)}
+/* ধাপ ৩: স্পষ্ট ঘড়ি (ভিডিও ভিজ্যুয়ালি হাইড, অডিও লগইন পর্যন্ত চলতে পারে) */
+.watch-screen.phase-clear .video-layer{opacity:0;pointer-events:none}
+.watch-screen.phase-clear .clock-layer{opacity:1;transform:scale(1);pointer-events:auto}
+
+.analog-clock svg{filter:drop-shadow(0 0 12px rgba(46,230,168,.25));display:block}
+.digital-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px}
+.dig-time{font-size:2rem;font-weight:900;letter-spacing:1.5px;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(46,230,168,.4);line-height:1.1}
+.dig-period{font-size:.8rem;color:var(--muted);font-weight:700;letter-spacing:3px}
 .clock-date{margin-top:6px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:8px;position:relative;z-index:1}
 
 /* কাউন্টডাউন সেকশন — ঘড়ির নিচেই */
@@ -222,8 +206,8 @@ td{padding:10px;border:1px solid var(--border)}
 <body>
 <script>
 const CFG={
-  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=11",
-  ERROR_SOUND:"sounds/wrong.mp3?v=11",
+  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=9",
+  ERROR_SOUND:"sounds/wrong.mp3?v=9",
   YOUTUBE_VIDEO_ID:"q6e_b0NERCA",
   POPUP_YT_ID:"ciBnbRssHno",
   POPUP_VIDEO_CANDIDATES:[
@@ -327,23 +311,30 @@ function getRankInfo(m, list = MEMBERS){
         <button class="clock-switch-btn" onclick="toggleClockMode()" id="clockSwitchBtn">Digital →</button>
       </div>
 
-      <!-- গোল স্ক্রিন: ভিডিও সবসময় নিচে, ঘড়ি সবসময় উপরে স্পষ্ট -->
+      <!-- গোল স্ক্রিন: এখানেই প্রথমে ভিডিও, তারপর মিডিয়াম ব্লেন্ড, শেষে স্পষ্ট ঘড়ি -->
       <div class="watch-screen" id="watchScreen" onclick="onWatchScreenTap()">
         <div class="video-layer" id="popupVideoLayer">
           <video id="popupVideo" playsinline loop preload="auto"></video>
         </div>
         <div class="clock-layer" id="clockLayer">
-          <!-- Pure HTML/CSS Analog Clock -->
           <div class="analog-clock" id="analogClock">
-            <div class="inner-ring"></div>
-            <div id="clockTicks" class="tick-wrap"></div>
-            <div id="clockNums" class="num-wrap"></div>
-            <div class="hand hour-hand" id="hourHand"></div>
-            <div class="hand min-hand" id="minHand"></div>
-            <div class="hand sec-hand" id="secHand"></div>
-            <div class="center-cap"></div>
+            <svg viewBox="0 0 200 200" width="188" height="188">
+              <defs>
+                <radialGradient id="clockFace" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--panel2)"/>
+                  <stop offset="100%" stop-color="var(--panel-solid)"/>
+                </radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="96" fill="url(#clockFace)"/>
+              <circle cx="100" cy="100" r="88" fill="none" stroke="var(--border)" stroke-width="1"/>
+              <g id="clockTicks"></g>
+              <line id="hourHand" x1="100" y1="100" x2="100" y2="58" stroke="var(--text)" stroke-width="5" stroke-linecap="round" transform="rotate(0 100 100)"/>
+              <line id="minHand" x1="100" y1="100" x2="100" y2="38" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" transform="rotate(0 100 100)"/>
+              <line id="secHand" x1="100" y1="112" x2="100" y2="28" stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" transform="rotate(0 100 100)"/>
+              <circle cx="100" cy="100" r="5.5" fill="var(--accent)"/>
+              <circle cx="100" cy="100" r="2.2" fill="#000"/>
+            </svg>
           </div>
-          <!-- Digital Clock -->
           <div class="digital-clock hide" id="digitalClock">
             <div class="dig-time" id="digTime">০০:০০:০০</div>
             <div class="dig-period" id="digPeriod">AM</div>
@@ -364,7 +355,7 @@ function getRankInfo(m, list = MEMBERS){
           <div class="cd-box"><b id="cd-m">০০</b><span>মিনিট</span></div>
           <div class="cd-box"><b id="cd-s">০০</b><span>সেকেন্ড</span></div>
         </div>
-        <div class="popup-note">🎵 ভিডিও ও ঘড়ি একসাথে চলছে — প্রবেশ করলে ভিডিও বন্ধ হবে</div>
+        <div class="popup-note">🎵 প্রবেশ করলে ভিডিও ও অডিও বন্ধ হবে</div>
       </div>
     </div>
 
@@ -419,8 +410,8 @@ function getRankInfo(m, list = MEMBERS){
 <div id="yt-container"><iframe id="yt-iframe" width="560" height="315" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
 
 <!-- Audio files -->
-<audio id="successAudio" src="banega_first_5_sec.mp3?v=11" preload="auto"></audio>
-<audio id="wrongAudio" src="sounds/wrong.mp3?v=11" preload="auto"></audio>
+<audio id="successAudio" src="banega_first_5_sec.mp3?v=9" preload="auto"></audio>
+<audio id="wrongAudio" src="sounds/wrong.mp3?v=9" preload="auto"></audio>
 <audio id="congratsAudio" src="congratulation.mp3" preload="auto"></audio>
 <audio id="angryAudio" preload="auto"></audio>
 <audio id="rareAudio" preload="auto"></audio>
@@ -437,37 +428,31 @@ function setTheme(name){
 }
 document.documentElement.setAttribute("data-theme",localStorage.getItem("theme")||"emerald");
 
-/* ================= PURE HTML/CSS ANALOG CLOCK ================= */
+/* ================= CLOCK ================= */
 let clockMode = localStorage.getItem("clockMode") || "analog";
 const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 function toBn(num, pad=2){
   let s = String(num).padStart(pad,'0');
   return s.replace(/\d/g, d => bnDigits[d]);
 }
-
-function initClockFace(){
-  const ticksWrap = document.getElementById('clockTicks');
-  const numsWrap = document.getElementById('clockNums');
-  if(!ticksWrap || !numsWrap) return;
-
-  // 60 ticks
-  let ticksHtml = '';
-  for(let i=0;i<60;i++){
-    const isMajor = i % 5 === 0;
-    ticksHtml += `<div class="tick-wrap" style="transform:rotate(${i*6}deg)"><div class="tick ${isMajor?'major':'minor'}"></div></div>`;
-  }
-  ticksWrap.innerHTML = ticksHtml;
-
-  // 12 Bengali hour numbers
+function initClockTicks(){
+  const g = document.getElementById('clockTicks'); if(!g) return;
+  let html = '';
   const hourNums = ['১২','১','২','৩','৪','৫','৬','৭','৮','৯','১০','১১'];
-  let numsHtml = '';
-  for(let h=1;h<=12;h++){
-    const angle = h * 30;
-    numsHtml += `<div class="num-wrap" style="transform:rotate(${angle}deg)"><div class="num" style="transform:rotate(-${angle}deg)">${hourNums[h-1]}</div></div>`;
+  for(let i=0;i<60;i++){
+    const angle = i*6, isHour = i%5===0;
+    const r1 = isHour ? 78 : 83, r2 = 88, rad = (angle-90)*Math.PI/180;
+    const x1 = 100 + r1*Math.cos(rad), y1 = 100 + r1*Math.sin(rad);
+    const x2 = 100 + r2*Math.cos(rad), y2 = 100 + r2*Math.sin(rad);
+    html += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${isHour?'var(--accent)':'var(--muted)'}" stroke-width="${isHour?2.4:1}" opacity="${isHour?0.9:0.45}"/>`;
   }
-  numsWrap.innerHTML = numsHtml;
+  for(let h=1;h<=12;h++){
+    const angle = h*30 - 90, rad = angle*Math.PI/180;
+    const x = 100 + 66*Math.cos(rad), y = 100 + 66*Math.sin(rad) + 4.5;
+    html += `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">${hourNums[h-1]}</text>`;
+  }
+  g.innerHTML = html;
 }
-
 function applyClockMode(){
   const isDigital = clockMode === 'digital';
   $("#analogClock").classList.toggle("hide", isDigital);
@@ -486,14 +471,10 @@ function updateClock(){
   const sec = now.getSeconds() + ms/1000;
   const min = now.getMinutes() + sec/60;
   const hr  = (now.getHours()%12) + min/60;
-
-  const hh = document.getElementById("hourHand");
-  const mh = document.getElementById("minHand");
-  const sh = document.getElementById("secHand");
-  if(hh) hh.style.transform = `rotate(${(hr*30).toFixed(2)}deg)`;
-  if(mh) mh.style.transform = `rotate(${(min*6).toFixed(2)}deg)`;
-  if(sh) sh.style.transform = `rotate(${(sec*6).toFixed(2)}deg)`;
-
+  const hh = document.getElementById("hourHand"), mh = document.getElementById("minHand"), sh = document.getElementById("secHand");
+  if(hh) hh.setAttribute("transform", `rotate(${(hr*30).toFixed(2)} 100 100)`);
+  if(mh) mh.setAttribute("transform", `rotate(${(min*6).toFixed(2)} 100 100)`);
+  if(sh) sh.setAttribute("transform", `rotate(${(sec*6).toFixed(2)} 100 100)`);
   let h24 = now.getHours(), ampm = h24 >= 12 ? "PM" : "AM", h12 = h24 % 12; if(h12===0) h12 = 12;
   const dt = document.getElementById("digTime"), dp = document.getElementById("digPeriod");
   if(dt) dt.textContent = `${toBn(h12)}:${toBn(now.getMinutes())}:${toBn(now.getSeconds())}`;
@@ -554,12 +535,13 @@ function toggleGalleryMusic(){
   }
 }
 
-/* ================= WATCH SCREEN: VIDEO + CLOCK ALWAYS VISIBLE, 6s FADE ================= */
+/* ================= WATCH SCREEN VIDEO -> BLEND -> CLEAR CLOCK + COUNTDOWN ================= */
 let popupClosed = false;
 let popupCountdownTimer = null;
 let popupCandidateIdx = 0;
 let popupUsingYouTube = false;
-let phaseTimerMedium = null;
+let phaseTimerMid = null;
+let phaseTimerClear = null;
 
 function getOffTargetDate(){
   const now = new Date();
@@ -568,9 +550,12 @@ function getOffTargetDate(){
   if(now > target) return null;
   return target;
 }
+
 function clearPhaseTimers(){
-  if(phaseTimerMedium){ clearTimeout(phaseTimerMedium); phaseTimerMedium = null; }
+  if(phaseTimerMid){ clearTimeout(phaseTimerMid); phaseTimerMid = null; }
+  if(phaseTimerClear){ clearTimeout(phaseTimerClear); phaseTimerClear = null; }
 }
+
 function stopPopupVideo(){
   clearPhaseTimers();
   const v = document.getElementById("popupVideo");
@@ -584,8 +569,11 @@ function stopPopupVideo(){
     }catch(e){}
   }
   const yt = document.getElementById("popupYtIframe");
-  if(yt){ try{ yt.src = ""; }catch(e){} }
+  if(yt){
+    try{ yt.src = ""; }catch(e){}
+  }
 }
+
 function stopAndClosePopupVideo(){
   popupClosed = true;
   stopPopupVideo();
@@ -594,22 +582,32 @@ function stopAndClosePopupVideo(){
   if(pop) pop.classList.add("hide");
   const ws = document.getElementById("watchScreen");
   if(ws){
-    ws.classList.remove("phase-medium");
-    ws.classList.add("no-video");
+    ws.classList.remove("phase-mid");
+    ws.classList.add("phase-clear");
   }
 }
+
+function setPhase(phase){
+  const ws = document.getElementById("watchScreen");
+  if(!ws) return;
+  ws.classList.remove("phase-mid","phase-clear");
+  if(phase === "mid") ws.classList.add("phase-mid");
+  if(phase === "clear") ws.classList.add("phase-clear");
+}
+
 function scheduleWatchPhases(){
   clearPhaseTimers();
-  const ws = document.getElementById("watchScreen");
-  if(ws) ws.classList.remove("phase-medium");
-  // ৬ সেকেন্ড পর ভিডিও মিডিয়াম/হালকা (ফেড) হবে, কিন্তু চলবে ও দেখা যাবে
-  phaseTimerMedium = setTimeout(()=>{
-    if(!popupClosed){
-      const ws2 = document.getElementById("watchScreen");
-      if(ws2) ws2.classList.add("phase-medium");
-    }
-  }, 6000);
+  setPhase("video"); // প্রথমে শুধু ভিডিও
+  // ২.৬ সেকেন্ড পর: হালকা/মিডিয়াম ব্লেন্ড (ঘড়ি ও ভিডিও একসাথে দেখা যাবে)
+  phaseTimerMid = setTimeout(()=>{
+    if(!popupClosed) setPhase("mid");
+  }, 2600);
+  // ৫.৪ সেকেন্ড পর: স্পষ্ট ঘড়ি (ভিডিও ভিজ্যুয়ালি মিলিয়ে যাবে, অডিও লগইন পর্যন্ত চলতে থাকবে)
+  phaseTimerClear = setTimeout(()=>{
+    if(!popupClosed) setPhase("clear");
+  }, 5400);
 }
+
 function onWatchScreenTap(){
   if(popupClosed) return;
   const v = document.getElementById("popupVideo");
@@ -617,8 +615,13 @@ function onWatchScreenTap(){
     v.muted = false;
     v.volume = 1;
     v.play().catch(()=>{});
+  } else {
+    // ট্যাপ করলে সরাসরি স্পষ্ট ঘড়িতে চলে যাবে
+    clearPhaseTimers();
+    setPhase("clear");
   }
 }
+
 function fallbackToYouTubePopup(){
   if(popupClosed || popupUsingYouTube) return;
   popupUsingYouTube = true;
@@ -626,6 +629,7 @@ function fallbackToYouTubePopup(){
   if(!layer) return;
   layer.innerHTML = '<iframe id="popupYtIframe" src="https://www.youtube.com/embed/'+CFG.POPUP_YT_ID+'?autoplay=1&mute=0&controls=0&rel=0&playsinline=1&loop=1&playlist='+CFG.POPUP_YT_ID+'" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
 }
+
 function tryNextLocalCandidate(){
   if(popupClosed || popupUsingYouTube) return;
   const v = document.getElementById("popupVideo");
@@ -647,6 +651,7 @@ function tryNextLocalCandidate(){
     });
   }
 }
+
 function unlockPopupAudio(){
   if(popupClosed) return;
   const v = document.getElementById("popupVideo");
@@ -656,17 +661,18 @@ function unlockPopupAudio(){
     v.play().catch(()=>{});
   }
 }
+
 function initPopupAndCountdown(){
   const target = getOffTargetDate();
   const pop = $("#offPopup");
   const layer = document.getElementById("popupVideoLayer");
-  const ws = document.getElementById("watchScreen");
 
   if(!target){
+    // ২৫ ডিসেম্বর রাত ১২টার পর: ভিডিও/কাউন্টডাউন থাকবে না, শুধু স্পষ্ট ঘড়ি
     if(pop) pop.classList.add("hide");
     if(layer) layer.innerHTML = "";
-    if(ws) ws.classList.add("no-video");
     stopAndClosePopupVideo();
+    setPhase("clear");
     return;
   }
 
@@ -674,7 +680,6 @@ function initPopupAndCountdown(){
   popupUsingYouTube = false;
   popupCandidateIdx = 0;
   if(pop) pop.classList.remove("hide");
-  if(ws) ws.classList.remove("no-video");
 
   if(layer){
     layer.innerHTML = '<video id="popupVideo" playsinline loop preload="auto"></video>';
@@ -694,9 +699,13 @@ function initPopupAndCountdown(){
   if(popupCountdownTimer) clearInterval(popupCountdownTimer);
   popupCountdownTimer = setInterval(updateCountdown, 1000);
 }
+
 function updateCountdown(){
   const target = getOffTargetDate();
-  if(!target){ stopAndClosePopupVideo(); return; }
+  if(!target){
+    stopAndClosePopupVideo();
+    return;
+  }
   const now = new Date();
   let diff = Math.max(0, target - now);
   const d = Math.floor(diff / (1000*60*60*24));
@@ -713,10 +722,12 @@ function updateCountdown(){
   if(cdM) cdM.textContent = toBn(m, 2);
   if(cdS) cdS.textContent = toBn(s, 2);
 }
+
 window.addEventListener('pointerdown', unlockPopupAudio, { once: true });
 
 /* ================= FX SYSTEM ================= */
 let fxInterval = null;
+
 function clearFX(){
   if(fxInterval){ clearInterval(fxInterval); fxInterval = null; }
   const ov = $("#fx-overlay");
@@ -725,8 +736,12 @@ function clearFX(){
   if(rays) rays.classList.remove("active");
   document.body.classList.remove("shake");
   const popup = $("#rank-popup");
-  if(popup){ popup.classList.add("hide"); popup.textContent = ""; }
+  if(popup){
+    popup.classList.add("hide");
+    popup.textContent = "";
+  }
 }
+
 function showRisingPopup(text){
   const popup = $("#rank-popup");
   if(!popup) return;
@@ -737,6 +752,7 @@ function showRisingPopup(text){
   popup.style.animation = "riseAndFade 3.2s ease-out forwards";
   setTimeout(()=>{ popup.classList.add("hide"); }, 3300);
 }
+
 function createParticle(emoji, opts={}){
   const el = document.createElement("div");
   el.className = "fx-particle";
@@ -750,6 +766,7 @@ function createParticle(emoji, opts={}){
   $("#fx-overlay").appendChild(el);
   setTimeout(()=>el.remove(), dur*1000 + 200);
 }
+
 function createBurst(emojis=["🎆","✨","🎇","💥"], count=14){
   const cx = 20 + Math.random()*60;
   const cy = 15 + Math.random()*45;
@@ -770,6 +787,7 @@ function createBurst(emojis=["🎆","✨","🎇","💥"], count=14){
   $("#fx-overlay").appendChild(burst);
   setTimeout(()=>burst.remove(), 1300);
 }
+
 function startMemberFXByMember(member, playSound=true){
   if(!member) return;
   clearFX();
@@ -827,11 +845,13 @@ function startMemberFXByMember(member, playSound=true){
     }, 220);
   }
 }
+
 function replayMyFX(){
   if(!ME) return;
   const myMember = MEMBERS.find(x=>x.name===ME.name);
   if(myMember) startMemberFXByMember(myMember, true);
 }
+
 function previewMemberFX(name){
   if(!name) return;
   const member = MEMBERS.find(x=>x.name===name);
@@ -1060,4 +1080,91 @@ function renderAll(){
         }
         return `<td>${v||""}</td>`;
       }).join("")+"</tr>";
-    }).join
+    }).join("");
+  }
+  $("#bazar-table").innerHTML=BAZAR.map(b=>`<tr><td>${b.no}</td><td>${b.date||'-'}</td><td>${b.item||'-'}</td><td>${b.by||'-'}</td><td>${money(b.amount)}</td></tr>`).join("");
+  $("#basa-table").innerHTML=BASA.map(b=>`<tr><td>${b.name}</td><td>${money(b.rent)}</td><td>${money(b.khala)}</td><td>${money(b.service)}</td><td>${money(b.electricity)}</td><td>${money(b.wifi)}</td><td><b>${money(b.total)}</b></td><td class="green">${money(b.paid)}</td></tr>`).join("");
+  $("#lenden-table").innerHTML=LENDEN.map(l=>`<tr><td>${l.date}</td><td class="green">${l.from}</td><td class="red">${l.to}</td><td><b>${money(l.amount)}</b></td><td>${l.note}</td></tr>`).join("");
+}
+
+/* ================= LOGIN: STOP POPUP VIDEO + INTRO AUDIO + 100% SYNC ================= */
+let isLoggingIn = false;
+async function login(){
+  if(isLoggingIn) return;
+  stopAndClosePopupVideo();
+
+  const v=$("#idIn").value.trim();
+
+  if(!ID_MAP[v]){
+    $("#err").textContent="চ্যাঁচ্যাঁ_▶︎ •၊၊||၊|။||||။‌‌‌‌‌၊|• last_3_digit_only";
+    try{ wrongAudio.currentTime=0; wrongAudio.play().catch(()=>{}); }catch(e){}
+    return;
+  }
+
+  isLoggingIn = true;
+  clearFX();
+  stopAllAudio();
+  $("#err").textContent = "";
+
+  try{
+    successAudio.pause();
+    successAudio.currentTime = 0;
+    successAudio.play().catch(e=>console.warn("Intro audio blocked:", e.message));
+  }catch(e){ console.warn("Intro audio error:", e); }
+
+  const load = $("#load"), bar = $("#bar"), pct = $("#pct");
+  load.classList.remove("hide");
+  bar.style.width = "0%";
+  pct.textContent = "0%";
+
+  await new Promise(r=>setTimeout(r, 100));
+  const durMs = (isFinite(successAudio.duration) && successAudio.duration > 2)
+    ? successAudio.duration * 1000
+    : 13000;
+
+  const dataPromise = loadData().catch(e=>console.error("loadData err:", e));
+
+  const startTime = Date.now();
+  await new Promise((resolve)=>{
+    const timer = setInterval(()=>{
+      const elapsed = Date.now() - startTime;
+      const ratio = Math.min(1, elapsed / durMs);
+      const p = Math.round(ratio * 100);
+      bar.style.width = p + "%";
+      pct.textContent = p + "%";
+      if(ratio >= 1){
+        clearInterval(timer);
+        resolve();
+      }
+    }, 60);
+  });
+
+  await dataPromise;
+
+  load.classList.add("hide");
+  ME = { id:v, name:ID_MAP[v] };
+  $("#idIn").value = "";
+  $("#menuBtn").classList.remove("hide");
+  navTo("s-dash");
+  renderAll();
+
+  setTimeout(()=>{
+    const myMember = MEMBERS.find(x=>x.name===ME.name) || MEMBERS[0];
+    if(myMember) startMemberFXByMember(myMember, true);
+    isLoggingIn = false;
+    console.log("✅ Login success — dynamic rank FX started");
+  }, 150);
+}
+
+/* ================= INIT ================= */
+initClockTicks();
+applyClockMode();
+updateClock();
+setInterval(updateClock, 100);
+setInterval(async()=>{if(ME)await loadData()},15000);
+$("#idIn").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+
+initPopupAndCountdown();
+</script>
+</body>
+</html>
