@@ -173,8 +173,11 @@ td{padding:10px;border:1px solid var(--border)}
 #yt-container{position:fixed;width:1px;height:1px;top:-10px;left:-10px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden}
 #yt-container *{width:1px!important;height:1px!important}
 
-/* ========== CLOCK WIDGET ========== */
-.clock-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:14px 16px;margin:0 auto 14px;max-width:360px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;text-align:center;position:relative;overflow:hidden}
+/* ========== CLOCK + POPUP LAYOUT ========== */
+.login-grid{display:flex;justify-content:center;align-items:stretch;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.login-grid .clock-card{margin:0;flex:0 1 360px;width:100%;max-width:360px}
+
+.clock-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:14px 16px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;text-align:center;position:relative;overflow:hidden}
 .clock-card::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 60%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.6}
 .clock-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;position:relative;z-index:1}
 .clock-mode-label{font-size:.72rem;color:var(--muted);letter-spacing:1.5px;font-weight:700}
@@ -186,6 +189,40 @@ td{padding:10px;border:1px solid var(--border)}
 .dig-time{font-size:2.2rem;font-weight:900;letter-spacing:2px;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(46,230,168,.4);line-height:1.1}
 .dig-period{font-size:.85rem;color:var(--muted);font-weight:700;letter-spacing:3px}
 .clock-date{margin-top:8px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:8px;position:relative;z-index:1}
+
+/* Popup Video & Countdown Card */
+.popup-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:20px;
+  padding:12px;max-width:320px;width:100%;flex:0 1 320px;
+  backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  position:relative;overflow:hidden;
+}
+.popup-card::before{
+  content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 60%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.6;
+}
+.popup-head{font-size:.78rem;font-weight:800;color:var(--accent);letter-spacing:1px;margin-bottom:8px;position:relative;z-index:1}
+.popup-video-wrap{
+  width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
+  border:1px solid var(--border);background:#000;position:relative;z-index:1;
+  margin-bottom:8px;
+}
+.popup-video-wrap iframe{width:100%;height:100%;border:0;display:block}
+.popup-title{font-size:.82rem;font-weight:800;color:var(--text);margin-bottom:8px;line-height:1.35;position:relative;z-index:1}
+.countdown-label{font-size:.72rem;color:var(--muted);margin-bottom:6px;position:relative;z-index:1}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;position:relative;z-index:1}
+.cd-box{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center}
+.cd-box b{font-size:1.05rem;font-weight:900;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.cd-box span{font-size:.6rem;color:var(--muted);margin-top:2px}
+.popup-note{font-size:.65rem;color:var(--muted);margin-top:8px;position:relative;z-index:1}
+
+@media(max-width:760px){
+  .login-grid{flex-direction:column;align-items:center}
+  .popup-card{max-width:360px;flex:0 1 auto}
+}
 
 /* ========== FX OVERLAY ========== */
 #fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
@@ -209,9 +246,10 @@ td{padding:10px;border:1px solid var(--border)}
 <body>
 <script>
 const CFG={
-  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=6",
-  ERROR_SOUND:"sounds/wrong.mp3?v=6",
+  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=7",
+  ERROR_SOUND:"sounds/wrong.mp3?v=7",
   YOUTUBE_VIDEO_ID:"q6e_b0NERCA",
+  POPUP_VIDEO_ID:"ciBnbRssHno",
   CONGRATS_SOUND:"congratulation.mp3",
   ANGRY_SOUND:"Angry scream - Sound Effect 2019.mp3",
   TWINKLE_SOUND:"Twinkling Stars Sound Effect.mp3",
@@ -249,81 +287,22 @@ function parseNum(v){
   return isFinite(n)? n : 0;
 }
 
-/* ✅ AUTO RANKING BY MEALS (Highest to Lowest) */
+/* ✅ AUTO RANKING BY MEALS */
 function getRankInfo(m, list = MEMBERS){
   if(!m || !list || !list.length) return null;
   const my = Number(m.meals || 0);
   const higher = list.filter(x => Number(x.meals || 0) > my).length;
   const lower  = list.filter(x => Number(x.meals || 0) < my).length;
 
-  // Lowest meal holder = Last Boy
   if(lower === 0 && higher > 0){
-    return {
-      rank:"LAST",
-      title:"😡 UR LAST BOY! 🔥",
-      short:"LAST BOY 😡🔥",
-      type:"angry",
-      cardClass:"angry-card",
-      sound:"angry",
-      badge:"😡"
-    };
+    return { rank:"LAST", title:"😡 UR LAST BOY! 🔥", short:"LAST BOY 😡🔥", type:"angry", cardClass:"angry-card", sound:"angry", badge:"😡" };
   }
-
   const rank = higher + 1;
-
-  if(rank === 1){
-    return {
-      rank:1,
-      title:"👑👑 CONGRATULATIONS 1ST BOY 👑👑",
-      short:"1ST BOY 👑👑",
-      type:"legendary",
-      cardClass:"legendary-card",
-      sound:"congrats",
-      badge:"👑👑"
-    };
-  }
-  if(rank === 2){
-    return {
-      rank:2,
-      title:"🎉 CONGRATULATIONS 2ND BOY 🎉",
-      short:"2ND BOY 🏆",
-      type:"legendary",
-      cardClass:"legendary-card",
-      sound:"congrats",
-      badge:"🏆"
-    };
-  }
-  if(rank === 3){
-    return {
-      rank:3,
-      title:"🥉 CONGRATULATIONS 3RD BOY 🥉",
-      short:"3RD BOY 🥉",
-      type:"sunlight",
-      cardClass:"silver-card",
-      sound:"rare",
-      badge:"🥉"
-    };
-  }
-  if(rank === 4){
-    return {
-      rank:4,
-      title:"4️⃣ CONGRATULATIONS 4TH BOY ✨",
-      short:"4TH BOY ✨",
-      type:"stars",
-      cardClass:"star-card",
-      sound:"twinkle",
-      badge:"🌟"
-    };
-  }
-  return {
-    rank:rank,
-    title:`🏅 CONGRATULATIONS ${rank}TH BOY 🏅`,
-    short:`${rank}TH BOY 🏅`,
-    type:"sunlight",
-    cardClass:"silver-card",
-    sound:"rare",
-    badge:"🏅"
-  };
+  if(rank === 1) return { rank:1, title:"👑👑 CONGRATULATIONS 1ST BOY 👑👑", short:"1ST BOY 👑👑", type:"legendary", cardClass:"legendary-card", sound:"congrats", badge:"👑👑" };
+  if(rank === 2) return { rank:2, title:"🎉 CONGRATULATIONS 2ND BOY 🎉", short:"2ND BOY 🏆", type:"legendary", cardClass:"legendary-card", sound:"congrats", badge:"🏆" };
+  if(rank === 3) return { rank:3, title:"🥉 CONGRATULATIONS 3RD BOY 🥉", short:"3RD BOY 🥉", type:"sunlight", cardClass:"silver-card", sound:"rare", badge:"🥉" };
+  if(rank === 4) return { rank:4, title:"4️⃣ CONGRATULATIONS 4TH BOY ✨", short:"4TH BOY ✨", type:"stars", cardClass:"star-card", sound:"twinkle", badge:"🌟" };
+  return { rank:rank, title:`🏅 CONGRATULATIONS ${rank}TH BOY 🏅`, short:`${rank}TH BOY 🏅`, type:"sunlight", cardClass:"silver-card", sound:"rare", badge:"🏅" };
 }
 </script>
 
@@ -356,36 +335,56 @@ function getRankInfo(m, list = MEMBERS){
     <h1>La_familia_de_seis_hermanos</h1>
     <div class="sub">মেস ম্যানেজমেন্ট সিস্টেম</div>
 
-    <div class="clock-card" id="clockCard">
-      <div class="clock-top">
-        <span class="clock-mode-label" id="clockModeLabel">🕒 ANALOG WATCH</span>
-        <button class="clock-switch-btn" onclick="toggleClockMode()" id="clockSwitchBtn">Digital →</button>
-      </div>
-      <div class="clock-body">
-        <div class="analog-clock" id="analogClock">
-          <svg viewBox="0 0 200 200" width="185" height="185">
-            <defs>
-              <radialGradient id="clockFace" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="var(--panel2)"/>
-                <stop offset="100%" stop-color="var(--panel-solid)"/>
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="100" r="92" fill="url(#clockFace)" stroke="var(--accent)" stroke-width="3"/>
-            <circle cx="100" cy="100" r="84" fill="none" stroke="var(--border)" stroke-width="1"/>
-            <g id="clockTicks"></g>
-            <line id="hourHand" x1="100" y1="100" x2="100" y2="58" stroke="var(--text)" stroke-width="5" stroke-linecap="round" transform="rotate(0 100 100)"/>
-            <line id="minHand" x1="100" y1="100" x2="100" y2="38" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" transform="rotate(0 100 100)"/>
-            <line id="secHand" x1="100" y1="112" x2="100" y2="28" stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" transform="rotate(0 100 100)"/>
-            <circle cx="100" cy="100" r="5.5" fill="var(--accent)"/>
-            <circle cx="100" cy="100" r="2.2" fill="#000"/>
-          </svg>
+    <div class="login-grid">
+      <!-- CLOCK CARD -->
+      <div class="clock-card" id="clockCard">
+        <div class="clock-top">
+          <span class="clock-mode-label" id="clockModeLabel">🕒 ANALOG WATCH</span>
+          <button class="clock-switch-btn" onclick="toggleClockMode()" id="clockSwitchBtn">Digital →</button>
         </div>
-        <div class="digital-clock hide" id="digitalClock">
-          <div class="dig-time" id="digTime">০০:০০:০০</div>
-          <div class="dig-period" id="digPeriod">AM</div>
+        <div class="clock-body">
+          <div class="analog-clock" id="analogClock">
+            <svg viewBox="0 0 200 200" width="185" height="185">
+              <defs>
+                <radialGradient id="clockFace" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--panel2)"/>
+                  <stop offset="100%" stop-color="var(--panel-solid)"/>
+                </radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="92" fill="url(#clockFace)" stroke="var(--accent)" stroke-width="3"/>
+              <circle cx="100" cy="100" r="84" fill="none" stroke="var(--border)" stroke-width="1"/>
+              <g id="clockTicks"></g>
+              <line id="hourHand" x1="100" y1="100" x2="100" y2="58" stroke="var(--text)" stroke-width="5" stroke-linecap="round" transform="rotate(0 100 100)"/>
+              <line id="minHand" x1="100" y1="100" x2="100" y2="38" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" transform="rotate(0 100 100)"/>
+              <line id="secHand" x1="100" y1="112" x2="100" y2="28" stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" transform="rotate(0 100 100)"/>
+              <circle cx="100" cy="100" r="5.5" fill="var(--accent)"/>
+              <circle cx="100" cy="100" r="2.2" fill="#000"/>
+            </svg>
+          </div>
+          <div class="digital-clock hide" id="digitalClock">
+            <div class="dig-time" id="digTime">০০:০০:০০</div>
+            <div class="dig-period" id="digPeriod">AM</div>
+          </div>
         </div>
+        <div class="clock-date" id="clockDate">তারিখ লোড হচ্ছে...</div>
       </div>
-      <div class="clock-date" id="clockDate">তারিখ লোড হচ্ছে...</div>
+
+      <!-- POPUP VIDEO + COUNTDOWN CARD (ঘড়ির পাশে) -->
+      <div class="popup-card hide" id="offPopup">
+        <div class="popup-head">🎬 ছুটির ঘোষণা</div>
+        <div class="popup-video-wrap" id="popupVideoWrap">
+          <div id="popup-yt-player"></div>
+        </div>
+        <div class="popup-title">🏠 ২৫ ডিসেম্বর থেকে varsity OFF — সবাই বাড়ি যাবো!</div>
+        <div class="countdown-label">⏳ বাড়ি যাওয়ার বাকি সময়:</div>
+        <div class="countdown" id="countdown">
+          <div class="cd-box"><b id="cd-d">০০</b><span>দিন</span></div>
+          <div class="cd-box"><b id="cd-h">০০</b><span>ঘণ্টা</span></div>
+          <div class="cd-box"><b id="cd-m">০০</b><span>মিনিট</span></div>
+          <div class="cd-box"><b id="cd-s">০০</b><span>সেকেন্ড</span></div>
+        </div>
+        <div class="popup-note">🎵 ভিডিও চলছে — প্রবেশ করলে অটো বন্ধ হবে</div>
+      </div>
     </div>
 
     <div class="panel">
@@ -439,8 +438,8 @@ function getRankInfo(m, list = MEMBERS){
 <div id="yt-container"><iframe id="yt-iframe" width="560" height="315" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
 
 <!-- Audio files -->
-<audio id="successAudio" src="banega_first_5_sec.mp3?v=6" preload="auto"></audio>
-<audio id="wrongAudio" src="sounds/wrong.mp3?v=6" preload="auto"></audio>
+<audio id="successAudio" src="banega_first_5_sec.mp3?v=7" preload="auto"></audio>
+<audio id="wrongAudio" src="sounds/wrong.mp3?v=7" preload="auto"></audio>
 <audio id="congratsAudio" src="congratulation.mp3" preload="auto"></audio>
 <audio id="angryAudio" preload="auto"></audio>
 <audio id="rareAudio" preload="auto"></audio>
@@ -566,6 +565,137 @@ function toggleGalleryMusic(){
     btn.innerHTML = "⏸ মিউজিক বন্ধ করুন";
   }
 }
+
+/* ================= POPUP VIDEO + COUNTDOWN (25 DEC MIDNIGHT) ================= */
+let popupPlayer = null;
+let popupPlayerReady = false;
+let popupClosed = false;
+let popupCountdownTimer = null;
+
+function getOffTargetDate(){
+  const now = new Date();
+  const year = now.getFullYear();
+  // 25 December 23:59:59 (রাত ১২টা পর্যন্ত)
+  const target = new Date(year, 11, 25, 23, 59, 59);
+  // যদি ২৫ ডিসেম্বর রাত ১২টা পার হয়ে যায়, তবে আর দেখাবে না
+  if(now > target) return null;
+  return target;
+}
+
+function stopAndClosePopupVideo(){
+  popupClosed = true;
+  try{
+    if(popupPlayer){
+      if(popupPlayer.stopVideo) popupPlayer.stopVideo();
+      if(popupPlayer.destroy) popupPlayer.destroy();
+    }
+  }catch(e){}
+  popupPlayer = null;
+  popupPlayerReady = false;
+  const wrap = $("#popupVideoWrap");
+  if(wrap) wrap.innerHTML = '<div id="popup-yt-player"></div>';
+  const pop = $("#offPopup");
+  if(pop) pop.classList.add("hide");
+}
+
+function createPopupPlayer(){
+  if(popupPlayer || popupClosed) return;
+  const target = getOffTargetDate();
+  if(!target) return;
+  const el = document.getElementById("popup-yt-player");
+  if(!el) return;
+  if(!(window.YT && YT.Player)) return;
+
+  popupPlayer = new YT.Player("popup-yt-player", {
+    videoId: CFG.POPUP_VIDEO_ID,
+    playerVars: {
+      autoplay: 1,
+      controls: 0,
+      rel: 0,
+      modestbranding: 1,
+      playsinline: 1,
+      enablejsapi: 1
+    },
+    events: {
+      onReady: function(ev){
+        popupPlayerReady = true;
+        try {
+          ev.target.unMute();
+          ev.target.setVolume(100);
+          ev.target.playVideo();
+        } catch(e){}
+      },
+      onStateChange: function(ev){}
+    }
+  });
+}
+
+function unlockPopupAudio(){
+  if(popupClosed || !popupPlayer || !popupPlayerReady) return;
+  try{
+    popupPlayer.unMute();
+    popupPlayer.setVolume(100);
+    popupPlayer.playVideo();
+  }catch(e){}
+}
+
+function initPopupAndCountdown(){
+  const target = getOffTargetDate();
+  const pop = $("#offPopup");
+  if(!target){
+    if(pop) pop.classList.add("hide");
+    stopAndClosePopupVideo();
+    return;
+  }
+  popupClosed = false;
+  if(pop) pop.classList.remove("hide");
+  updateCountdown();
+  if(popupCountdownTimer) clearInterval(popupCountdownTimer);
+  popupCountdownTimer = setInterval(updateCountdown, 1000);
+
+  // Create YT player if API ready, else API callback will create
+  if(window.YT && YT.Player) createPopupPlayer();
+}
+
+function updateCountdown(){
+  const target = getOffTargetDate();
+  if(!target){
+    const pop = $("#offPopup");
+    if(pop) pop.classList.add("hide");
+    stopAndClosePopupVideo();
+    if(popupCountdownTimer){ clearInterval(popupCountdownTimer); popupCountdownTimer = null; }
+    return;
+  }
+  const now = new Date();
+  let diff = Math.max(0, target - now);
+  const d = Math.floor(diff / (1000*60*60*24));
+  diff -= d * 1000*60*60*24;
+  const h = Math.floor(diff / (1000*60*60));
+  diff -= h * 1000*60*60;
+  const m = Math.floor(diff / (1000*60));
+  diff -= m * 1000*60;
+  const s = Math.floor(diff / 1000);
+
+  const cdD = $("#cd-d"), cdH = $("#cd-h"), cdM = $("#cd-m"), cdS = $("#cd-s");
+  if(cdD) cdD.textContent = toBn(d, 2);
+  if(cdH) cdH.textContent = toBn(h, 2);
+  if(cdM) cdM.textContent = toBn(m, 2);
+  if(cdS) cdS.textContent = toBn(s, 2);
+}
+
+window.onYouTubeIframeAPIReady = function(){
+  createPopupPlayer();
+};
+
+(function loadYTAPI(){
+  const tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  tag.async = true;
+  document.head.appendChild(tag);
+})();
+
+// First interaction unmutes/plays popup video if autoplay was blocked
+window.addEventListener('pointerdown', unlockPopupAudio, { once: true });
 
 /* ================= FX SYSTEM ================= */
 let fxInterval = null;
@@ -738,6 +868,8 @@ function logout(){
   $("#idIn").value = "";
   $("#err").textContent = "";
   $("#myProfileBanner").innerHTML = "";
+  // ২৫ ডিসেম্বরের আগে হলে আবার পপআপ দেখাবে
+  initPopupAndCountdown();
   console.log("🚪 Logged out");
 }
 
@@ -928,10 +1060,13 @@ function renderAll(){
   $("#lenden-table").innerHTML=LENDEN.map(l=>`<tr><td>${l.date}</td><td class="green">${l.from}</td><td class="red">${l.to}</td><td><b>${money(l.amount)}</b></td><td>${l.note}</td></tr>`).join("");
 }
 
-/* ================= LOGIN: INTRO AUDIO + 100% SYNC ================= */
+/* ================= LOGIN: STOP POPUP VIDEO + INTRO AUDIO + 100% SYNC ================= */
 let isLoggingIn = false;
 async function login(){
   if(isLoggingIn) return;
+  // ✅ প্রবেশ করো ক্লিক করলেই পপআপ ভিডিও/অডিও বন্ধ ও ক্লোজ হবে
+  stopAndClosePopupVideo();
+
   const v=$("#idIn").value.trim();
 
   if(!ID_MAP[v]){
@@ -1003,6 +1138,9 @@ updateClock();
 setInterval(updateClock, 100);
 setInterval(async()=>{if(ME)await loadData()},15000);
 $("#idIn").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+
+// Init popup & countdown on home page load
+initPopupAndCountdown();
 </script>
 </body>
 </html>
