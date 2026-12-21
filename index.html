@@ -111,7 +111,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .fc .angry-sticker{position:absolute;top:24px;right:8px;font-size:1.4rem;z-index:4;animation:angryJitter .6s infinite}
 @keyframes angryJitter{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
 
-/* Dashboard Profile Banner (Clickable!) */
+/* Dashboard Profile Banner (Clickable) */
 .congrats-banner{
   background:linear-gradient(135deg,#ffd700,#ff9f1c,#ffd700);
   color:#2b1a00;font-weight:900;text-align:center;padding:10px 14px;
@@ -236,16 +236,7 @@ const IMG_MAP={
   "Tamim":"images/tamim.jpg"
 };
 const TIERS=[[150,"লেজেন্ডারি","linear-gradient(135deg,#d1fae5,#2ee6a8,#00b4d8,#d1fae5)"],[100,"এপিক","linear-gradient(135deg,#fae8ff,#e879f9,#9333ea)"],[50,"রেয়ার","linear-gradient(135deg,#e0f2fe,#38bdf8,#0369a1)"],[0,"কমন","linear-gradient(135deg,#f1f5f9,#cbd5e1,#64748b)"]];
-const RANK_CONFIG={
-  "433": { rank:1, title:"👑👑 CONGRATULATIONS 1ST BOY 👑👑", short:"1ST BOY 👑👑", type:"legendary", cardClass:"legendary-card", ribbonClass:"legendary-card", sound:"congrats", badge:"👑👑" },
-  "012": { rank:2, title:"🎉 🎉CONGRATULATIONS 2ND DOOMS 🎉", short:"2ND BOY 🏆", type:"legendary", cardClass:"legendary-card", ribbonClass:"legendary-card", sound:"congrats", badge:"🏆" },
-  "473": { rank:3, title:"🥉 CONGRATULATIONS 3RD 🥉", short:"3RD BOY 🥉", type:"sunlight", cardClass:"silver-card", ribbonClass:"silver-card", sound:"rare", badge:"🥉" },
-  "197": { rank:3, title:"🥉 CONGRATULATIONS 3RD  🥉", short:"3RD BOY 🥉", type:"sunlight", cardClass:"silver-card", ribbonClass:"silver-card", sound:"rare", badge:"🥉" },
-  "478": { rank:4, title:"4️⃣ CONGRATULATIONS 4TH  ✨", short:"4TH BOY ✨", type:"stars", cardClass:"star-card", ribbonClass:"star-card", sound:"twinkle", badge:"🌟" },
-  "208": { rank:99, title:"😡 UR LAST 😡! 🔥", short:"LAST BOY 😡🔥", type:"angry", cardClass:"angry-card", ribbonClass:"angry-card", sound:"angry", badge:"😡" }
-};
 let MEMBERS=[],SUMMARY={},BAZAR=[],BASA=[],LENDEN=[],MEAL_HEADERS=[],DAILY_MEALS=[],ME=null;
-let TOP_TWO_NAMES=[];
 const money=n=>"৳"+Number(n||0).toLocaleString("bn-BD",{maximumFractionDigits:2});
 const tierOf=m=>TIERS.find(t=>m>=t[0]);
 const bnMap={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
@@ -256,6 +247,83 @@ function parseNum(v){
   s=s.replace(/[৳$,\s]/g,"");
   const n=parseFloat(s);
   return isFinite(n)? n : 0;
+}
+
+/* ✅ AUTO RANKING BY MEALS (Highest to Lowest) */
+function getRankInfo(m, list = MEMBERS){
+  if(!m || !list || !list.length) return null;
+  const my = Number(m.meals || 0);
+  const higher = list.filter(x => Number(x.meals || 0) > my).length;
+  const lower  = list.filter(x => Number(x.meals || 0) < my).length;
+
+  // Lowest meal holder = Last Boy
+  if(lower === 0 && higher > 0){
+    return {
+      rank:"LAST",
+      title:"😡 UR LAST BOY! 🔥",
+      short:"LAST BOY 😡🔥",
+      type:"angry",
+      cardClass:"angry-card",
+      sound:"angry",
+      badge:"😡"
+    };
+  }
+
+  const rank = higher + 1;
+
+  if(rank === 1){
+    return {
+      rank:1,
+      title:"👑👑 CONGRATULATIONS 1ST BOY 👑👑",
+      short:"1ST BOY 👑👑",
+      type:"legendary",
+      cardClass:"legendary-card",
+      sound:"congrats",
+      badge:"👑👑"
+    };
+  }
+  if(rank === 2){
+    return {
+      rank:2,
+      title:"🎉 CONGRATULATIONS 2ND BOY 🎉",
+      short:"2ND BOY 🏆",
+      type:"legendary",
+      cardClass:"legendary-card",
+      sound:"congrats",
+      badge:"🏆"
+    };
+  }
+  if(rank === 3){
+    return {
+      rank:3,
+      title:"🥉 CONGRATULATIONS 3RD BOY 🥉",
+      short:"3RD BOY 🥉",
+      type:"sunlight",
+      cardClass:"silver-card",
+      sound:"rare",
+      badge:"🥉"
+    };
+  }
+  if(rank === 4){
+    return {
+      rank:4,
+      title:"4️⃣ CONGRATULATIONS 4TH BOY ✨",
+      short:"4TH BOY ✨",
+      type:"stars",
+      cardClass:"star-card",
+      sound:"twinkle",
+      badge:"🌟"
+    };
+  }
+  return {
+    rank:rank,
+    title:`🏅 CONGRATULATIONS ${rank}TH BOY 🏅`,
+    short:`${rank}TH BOY 🏅`,
+    type:"sunlight",
+    cardClass:"silver-card",
+    sound:"rare",
+    badge:"🏅"
+  };
 }
 </script>
 
@@ -562,9 +630,11 @@ function createBurst(emojis=["🎆","✨","🎇","💥"], count=14){
   setTimeout(()=>burst.remove(), 1300);
 }
 
-function startMemberFX(id, name, playSound=true){
+function startMemberFXByMember(member, playSound=true){
+  if(!member) return;
   clearFX();
-  const cfg = RANK_CONFIG[id] || { type:"normal" };
+  const cfg = getRankInfo(member, MEMBERS);
+  if(!cfg) return;
 
   if(cfg.title) showRisingPopup(cfg.title);
 
@@ -620,12 +690,14 @@ function startMemberFX(id, name, playSound=true){
 
 function replayMyFX(){
   if(!ME) return;
-  startMemberFX(ME.id, ME.name, true);
+  const myMember = MEMBERS.find(x=>x.name===ME.name);
+  if(myMember) startMemberFXByMember(myMember, true);
 }
 
-function previewMemberFX(id){
-  if(!id || !RANK_CONFIG[id]) return;
-  startMemberFX(id, ID_MAP[id], true);
+function previewMemberFX(name){
+  if(!name) return;
+  const member = MEMBERS.find(x=>x.name===name);
+  if(member) startMemberFXByMember(member, true);
 }
 
 /* ================= GALLERY ================= */
@@ -698,8 +770,6 @@ async function loadData(){
           });
         }
       }
-      const sorted=[...MEMBERS].sort((a,b)=>b.meals-a.meals);
-      TOP_TWO_NAMES=sorted.slice(0,2).map(x=>x.name);
     }
 
     let mealRows=json.meals||[],mStart=mealRows.findIndex(r=>String(r[0]).trim()==="Name");
@@ -713,7 +783,6 @@ async function loadData(){
       }
     }
 
-    // ✅ FIXED BAZAR PARSING: include rows with empty item/date, parse commas
     let bazarRows=json.bazar||[],bazarStart=bazarRows.findIndex(r=>String(r[0]).trim()==="No.");
     if(bazarStart!==-1){
       BAZAR=[];
@@ -771,9 +840,8 @@ async function loadData(){
   }catch(e){console.error("Load failed:",e)}
 }
 
-function card(m, forceId){
-  const id = forceId || NAME_TO_ID[m.name];
-  const cfg = RANK_CONFIG[id];
+function card(m){
+  const cfg = getRankInfo(m, MEMBERS);
   const t = tierOf(m.meals);
   const isAdmin = m.name.includes("Tamim") || m.name.includes("তামীম");
 
@@ -792,12 +860,13 @@ function card(m, forceId){
   }
 
   const bgStyle = cfg ? "" : `style="background:${t[2]}"`;
+  const crownInName = (cfg && cfg.rank === 1) ? " 👑👑" : "";
 
-  return `<div class="fc ${extraClass}" ${bgStyle} onclick="previewMemberFX('${id||''}')">
+  return `<div class="fc ${extraClass}" ${bgStyle} onclick="event.stopPropagation();previewMemberFX('${m.name}')">
     ${ribbonHtml}
     ${cornerBadge}
     <div class="rt">${m.meals}<small>${t[1]}</small></div>
-    <div class="nm">${m.name}${isAdmin?" ★":""} ${cfg && cfg.type==="legendary" && id==="433" ? "👑👑" : ""}</div>
+    <div class="nm">${m.name}${isAdmin?" ★":""}${crownInName}</div>
     ${m.img?`<img src="${m.img}" alt="">`:`<div class="ph">👤</div>`}
     <div class="stats">
       <div><b>${money(m.dep)}</b><span>জমা</span></div>
@@ -816,9 +885,9 @@ function renderAll(){
       $("#hello").textContent=`স্বাগতম, ${m.name}`;
       $("#rate").textContent=money(SUMMARY.mealRate);
       $("#totals").innerHTML=`<span>মোট মিল: ${SUMMARY.totalMeals}</span><span>মোট বাজার: ${money(SUMMARY.totalBazar)}</span><span>মোট জমা: ${money(SUMMARY.totalDep)}</span>`;
-      $("#myCard").innerHTML=card(m, ME.id);
+      $("#myCard").innerHTML=card(m);
 
-      const cfg = RANK_CONFIG[ME.id];
+      const cfg = getRankInfo(m, MEMBERS);
       const banner = $("#myProfileBanner");
       if(cfg){
         let bClass = "congrats-banner";
@@ -859,7 +928,7 @@ function renderAll(){
   $("#lenden-table").innerHTML=LENDEN.map(l=>`<tr><td>${l.date}</td><td class="green">${l.from}</td><td class="red">${l.to}</td><td><b>${money(l.amount)}</b></td><td>${l.note}</td></tr>`).join("");
 }
 
-/* ================= LOGIN: 13s MUSIC + 100% LOAD SYNC ================= */
+/* ================= LOGIN: INTRO AUDIO + 100% SYNC ================= */
 let isLoggingIn = false;
 async function login(){
   if(isLoggingIn) return;
@@ -876,29 +945,25 @@ async function login(){
   stopAllAudio();
   $("#err").textContent = "";
 
-  // 1. Play intro audio synchronously inside user gesture
+  // Play intro audio
   try{
     successAudio.pause();
     successAudio.currentTime = 0;
     successAudio.play().catch(e=>console.warn("Intro audio blocked:", e.message));
   }catch(e){ console.warn("Intro audio error:", e); }
 
-  // 2. Show loading overlay
   const load = $("#load"), bar = $("#bar"), pct = $("#pct");
   load.classList.remove("hide");
   bar.style.width = "0%";
   pct.textContent = "0%";
 
-  // Wait a tick for metadata if needed, then determine total duration (~13s or actual audio duration)
   await new Promise(r=>setTimeout(r, 100));
   const durMs = (isFinite(successAudio.duration) && successAudio.duration > 2)
     ? successAudio.duration * 1000
     : 13000;
 
-  // Start data loading in parallel
   const dataPromise = loadData().catch(e=>console.error("loadData err:", e));
 
-  // Animate loading bar to hit 100% exactly when audio duration ends
   const startTime = Date.now();
   await new Promise((resolve)=>{
     const timer = setInterval(()=>{
@@ -914,10 +979,8 @@ async function login(){
     }, 60);
   });
 
-  // Ensure data is ready and audio has finished
   await dataPromise;
 
-  // 3. Hide loading screen, switch to Dashboard & render profile
   load.classList.add("hide");
   ME = { id:v, name:ID_MAP[v] };
   $("#idIn").value = "";
@@ -925,11 +988,11 @@ async function login(){
   navTo("s-dash");
   renderAll();
 
-  // 4. After intro audio ended & loading 100%, play user's rank FX/sound
   setTimeout(()=>{
-    startMemberFX(ME.id, ME.name, true);
+    const myMember = MEMBERS.find(x=>x.name===ME.name) || MEMBERS[0];
+    if(myMember) startMemberFXByMember(myMember, true);
     isLoggingIn = false;
-    console.log("✅ Login success — profile FX started after 13s intro & 100% load");
+    console.log("✅ Login success — dynamic rank FX started");
   }, 150);
 }
 
