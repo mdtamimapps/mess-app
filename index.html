@@ -111,7 +111,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .fc .angry-sticker{position:absolute;top:24px;right:8px;font-size:1.4rem;z-index:4;animation:angryJitter .6s infinite}
 @keyframes angryJitter{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
 
-/* Dashboard Profile Banner & Rising Congratulation Text */
+/* Dashboard Profile Banner (Clickable!) */
 .congrats-banner{
   background:linear-gradient(135deg,#ffd700,#ff9f1c,#ffd700);
   color:#2b1a00;font-weight:900;text-align:center;padding:10px 14px;
@@ -119,7 +119,9 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
   box-shadow:0 0 20px rgba(255,215,0,.7);
   animation:bannerRise 1.2s cubic-bezier(.2,.8,.2,1) both, bannerPulse 1.6s 1.2s infinite alternate;
   max-width:380px;margin-left:auto;margin-right:auto;
+  cursor:pointer;user-select:none;
 }
+.congrats-banner:active{transform:scale(.97)}
 @keyframes bannerRise{0%{opacity:0;transform:translateY(45px) scale(.85)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes bannerPulse{from{transform:scale(1)}to{transform:scale(1.03)}}
 .congrats-banner.silver-banner{background:linear-gradient(135deg,#bae6fd,#38bdf8,#bae6fd);color:#082f49;box-shadow:0 0 20px rgba(56,189,248,.7)}
@@ -128,11 +130,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 
 /* Floating Rising Popup Text */
 #rank-popup{
-  position:fixed;top:18%;left:50%;transform:translateX(-50%);
+  position:fixed;top:16%;left:50%;transform:translateX(-50%);
   z-index:10000;pointer-events:none;text-align:center;
   font-size:clamp(1rem,3.2vw,1.45rem);font-weight:900;
   padding:12px 24px;border-radius:999px;
-  background:rgba(0,0,0,.78);color:#ffd700;
+  background:rgba(0,0,0,.82);color:#ffd700;
   border:2px solid #ffd700;
   box-shadow:0 0 28px rgba(255,215,0,.85);
   white-space:nowrap;max-width:94vw;
@@ -168,6 +170,8 @@ td{padding:10px;border:1px solid var(--border)}
 .gallery-btn:hover{background:var(--accent);color:var(--btn-text)}
 .music-toggle-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--btn-text);border:none;padding:15px 20px;border-radius:30px;font-size:1.1rem;font-weight:bold;margin:20px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px}
 .music-toggle-btn:active{transform:scale(.95)}
+#yt-container{position:fixed;width:1px;height:1px;top:-10px;left:-10px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden}
+#yt-container *{width:1px!important;height:1px!important}
 
 /* ========== CLOCK WIDGET ========== */
 .clock-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:14px 16px;margin:0 auto 14px;max-width:360px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;text-align:center;position:relative;overflow:hidden}
@@ -205,9 +209,9 @@ td{padding:10px;border:1px solid var(--border)}
 <body>
 <script>
 const CFG={
-  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=5",
-  ERROR_SOUND:"sounds/wrong.mp3?v=5",
-  GALLERY_MUSIC:"music/music.mp3?v=5",
+  SUCCESS_SOUND:"banega_first_5_sec.mp3?v=6",
+  ERROR_SOUND:"sounds/wrong.mp3?v=6",
+  YOUTUBE_VIDEO_ID:"q6e_b0NERCA",
   CONGRATS_SOUND:"congratulation.mp3",
   ANGRY_SOUND:"Angry scream - Sound Effect 2019.mp3",
   TWINKLE_SOUND:"Twinkling Stars Sound Effect.mp3",
@@ -217,7 +221,7 @@ const CFG={
     "Rare Achievement - Minecraft Sound Effect (2).mp3"
   ],
   GALLERY_IMAGES:Array.from({length:47},(_,i)=>`gallery/${i+1}.jpg`),
-  GALLERY_DELAY:3000
+  GALLERY_DELAY:4500
 };
 const SHEET_API_URL="https://script.google.com/macros/s/AKfycbysDr4cuD104SAUzl19urdFx1OFbyys4YzQlooSuWyrSHcg_KBWM8qW2plOkQI58Svrfw/exec";
 const ID_MAP={"208":"Guru","478":"Lalon","012":"Akash","433":"Pranto","473":"Samiul","197":"Tamim"};
@@ -244,6 +248,15 @@ let MEMBERS=[],SUMMARY={},BAZAR=[],BASA=[],LENDEN=[],MEAL_HEADERS=[],DAILY_MEALS
 let TOP_TWO_NAMES=[];
 const money=n=>"৳"+Number(n||0).toLocaleString("bn-BD",{maximumFractionDigits:2});
 const tierOf=m=>TIERS.find(t=>m>=t[0]);
+const bnMap={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+function parseNum(v){
+  if(typeof v === "number") return isFinite(v)? v : 0;
+  if(v==null) return 0;
+  let s=String(v).trim().replace(/[০-৯]/g,d=>bnMap[d]||d);
+  s=s.replace(/[৳$,\s]/g,"");
+  const n=parseFloat(s);
+  return isFinite(n)? n : 0;
+}
 </script>
 
 <div id="load" class="hide">
@@ -320,9 +333,6 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
     <div class="live">লাইভ আপডেট চালু আছে</div><div class="meta" id="totals"></div></div>
     <div id="myProfileBanner"></div>
     <div class="panel" id="myCard" style="display:flex;justify-content:center"></div>
-    <div style="text-align:center;margin-top:10px">
-      <button class="ghost" style="max-width:240px;margin:0 auto;background:var(--panel2);color:var(--accent);border:1px solid var(--accent)" onclick="replayMyFX()">🎉 অ্যানিমেশন আবার দেখুন</button>
-    </div>
   </section>
 
   <section id="s-members" class="hide"><h1>সব সদস্য</h1><div class="grid" id="membersGrid" style="margin-top:14px"></div></section>
@@ -357,14 +367,16 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
 <div id="fx-overlay"></div>
 <div id="rank-popup" class="hide"></div>
 
+<!-- Invisible YouTube for Gallery Music -->
+<div id="yt-container"><iframe id="yt-iframe" width="560" height="315" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+
 <!-- Audio files -->
-<audio id="successAudio" src="banega_first_5_sec.mp3?v=5" preload="auto"></audio>
-<audio id="wrongAudio" src="sounds/wrong.mp3?v=5" preload="auto"></audio>
+<audio id="successAudio" src="banega_first_5_sec.mp3?v=6" preload="auto"></audio>
+<audio id="wrongAudio" src="sounds/wrong.mp3?v=6" preload="auto"></audio>
 <audio id="congratsAudio" src="congratulation.mp3" preload="auto"></audio>
-<audio id="angryAudio" src="Angry scream - Sound Effect 2019.mp3" preload="auto"></audio>
+<audio id="angryAudio" preload="auto"></audio>
 <audio id="rareAudio" preload="auto"></audio>
 <audio id="twinkleAudio" src="Twinkling Stars Sound Effect.mp3" preload="auto"></audio>
-<audio id="galleryMusic" src="music/music.mp3?v=5" loop preload="auto"></audio>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -439,8 +451,9 @@ const congratsAudio = document.getElementById("congratsAudio");
 const angryAudio = document.getElementById("angryAudio");
 const rareAudio = document.getElementById("rareAudio");
 const twinkleAudio = document.getElementById("twinkleAudio");
-const galleryMusic = document.getElementById("galleryMusic");
-[successAudio,wrongAudio,congratsAudio,angryAudio,rareAudio,twinkleAudio,galleryMusic].forEach(a=>{if(a)a.volume=0.85;});
+
+angryAudio.src = encodeURI(CFG.ANGRY_SOUND);
+[successAudio,wrongAudio,congratsAudio,angryAudio,rareAudio,twinkleAudio].forEach(a=>{if(a)a.volume=0.85;});
 
 let rareSoundIdx = 0;
 function playRareAudio(){
@@ -458,90 +471,36 @@ function playRareAudio(){
   tryPlay();
 }
 
+let isGalleryMusicPlaying = false;
 function stopAllAudio(){
-  [successAudio,wrongAudio,congratsAudio,angryAudio,rareAudio,twinkleAudio,galleryMusic].forEach(a=>{
+  [successAudio,wrongAudio,congratsAudio,angryAudio,rareAudio,twinkleAudio].forEach(a=>{
     try{ if(a){ a.pause(); a.currentTime=0; } }catch(e){}
   });
+  if(isGalleryMusicPlaying){
+    const iframe = $("#yt-iframe");
+    if(iframe) iframe.src = "";
+    isGalleryMusicPlaying = false;
+  }
   const btn = $("#musicBtn");
   if(btn) btn.innerHTML = "🎵 মিউজিক চালু করুন";
 }
 
-/* Intro audio promise: resolves ONLY when banega_first_5_sec.mp3 ends */
-function playIntroAndWait(){
-  return new Promise((resolve)=>{
-    let done = false;
-    const finish = ()=>{
-      if(done) return;
-      done = true;
-      successAudio.removeEventListener("ended", onEnded);
-      successAudio.removeEventListener("error", onErr);
-      clearTimeout(safety);
-      resolve();
-    };
-    const onEnded = ()=> finish();
-    const onErr = ()=> { console.warn("Intro audio error, proceeding"); finish(); };
-    successAudio.addEventListener("ended", onEnded);
-    successAudio.addEventListener("error", onErr);
-
-    try{
-      successAudio.pause();
-      successAudio.currentTime = 0;
-      const p = successAudio.play();
-      if(p && p.catch){
-        p.catch(e=>{
-          console.warn("Intro audio play blocked:", e.message);
-          setTimeout(finish, 800);
-        });
-      }
-    }catch(e){
-      console.warn("Intro audio exception:", e);
-      setTimeout(finish, 800);
-    }
-
-    const durMs = (isFinite(successAudio.duration) && successAudio.duration > 0)
-      ? (successAudio.duration * 1000 + 600)
-      : 6500;
-    const safety = setTimeout(finish, durMs);
-  });
-}
-
-/* Loading bar promise: FIXED to hide #load at 100% */
-function runLoadPromise(){
-  return new Promise((resolve)=>{
-    const load = $("#load"), bar = $("#bar"), pct = $("#pct");
-    load.classList.remove("hide");
-    let p = 0;
-    bar.style.width = "0%";
-    pct.textContent = "0%";
-    const timer = setInterval(()=>{
-      p += 4;
-      if(p > 100) p = 100;
-      bar.style.width = p + "%";
-      pct.textContent = p + "%";
-      if(p >= 100){
-        clearInterval(timer);
-        setTimeout(()=>{
-          load.classList.add("hide"); // ✅ FIXED: hide overlay!
-          resolve();
-        }, 250);
-      }
-    }, 45);
-  });
-}
-
 function toggleGalleryMusic(){
+  const iframe = $("#yt-iframe");
   const btn = $("#musicBtn");
-  if(galleryMusic.paused){
-    galleryMusic.play().then(()=>{ btn.innerHTML = "⏸ মিউজিক বন্ধ করুন"; }).catch(()=>{});
-  } else {
-    galleryMusic.pause();
+  if(isGalleryMusicPlaying){
+    iframe.src = "";
+    isGalleryMusicPlaying = false;
     btn.innerHTML = "🎵 মিউজিক চালু করুন";
+  } else {
+    iframe.src = `https://www.youtube.com/embed/${CFG.YOUTUBE_VIDEO_ID}?autoplay=1&controls=0&loop=1&playlist=${CFG.YOUTUBE_VIDEO_ID}`;
+    isGalleryMusicPlaying = true;
+    btn.innerHTML = "⏸ মিউজিক বন্ধ করুন";
   }
 }
 
 /* ================= FX SYSTEM ================= */
 let fxInterval = null;
-let fxType = null;
 
 function clearFX(){
   if(fxInterval){ clearInterval(fxInterval); fxInterval = null; }
@@ -563,7 +522,7 @@ function showRisingPopup(text){
   popup.textContent = text;
   popup.classList.remove("hide");
   popup.style.animation = "none";
-  void popup.offsetWidth; // reflow to restart animation
+  void popup.offsetWidth;
   popup.style.animation = "riseAndFade 3.2s ease-out forwards";
   setTimeout(()=>{ popup.classList.add("hide"); }, 3300);
 }
@@ -606,11 +565,8 @@ function createBurst(emojis=["🎆","✨","🎇","💥"], count=14){
 function startMemberFX(id, name, playSound=true){
   clearFX();
   const cfg = RANK_CONFIG[id] || { type:"normal" };
-  fxType = cfg.type;
 
-  if(cfg.title){
-    showRisingPopup(cfg.title);
-  }
+  if(cfg.title) showRisingPopup(cfg.title);
 
   if(playSound){
     if(cfg.sound === "congrats"){
@@ -625,7 +581,6 @@ function startMemberFX(id, name, playSound=true){
   }
 
   if(cfg.type === "legendary"){
-    // Flowers + Fireworks
     createBurst(["🎆","🎇","✨","🌟","🎉"], 22);
     setTimeout(()=>createBurst(["🎆","🎇","✨"], 18), 400);
     setTimeout(()=>createBurst(["🌸","🌺","🎉"], 16), 800);
@@ -636,7 +591,6 @@ function startMemberFX(id, name, playSound=true){
     }, 240);
 
   } else if(cfg.type === "sunlight"){
-    // Sunlight rays + sparkles (Samiul/Tamim 3rd)
     $("#sunlight-rays").classList.add("active");
     createBurst(["☀️","✨","🌟","💫"], 14);
     fxInterval = setInterval(()=>{
@@ -645,7 +599,6 @@ function startMemberFX(id, name, playSound=true){
     }, 350);
 
   } else if(cfg.type === "stars"){
-    // Twinkling stars rain (Lalon 4th)
     createBurst(["🌟","✨","⭐","💫"], 16);
     fxInterval = setInterval(()=>{
       const stars = ["🌟","✨","⭐","💫","🌠"];
@@ -653,7 +606,6 @@ function startMemberFX(id, name, playSound=true){
     }, 280);
 
   } else if(cfg.type === "angry"){
-    // Angry fire/bullets/shake (Guru last)
     document.body.classList.add("shake");
     setTimeout(()=>document.body.classList.remove("shake"), 500);
     createBurst(["💥","🔥","💣","🧨","⚡"], 20);
@@ -671,6 +623,11 @@ function replayMyFX(){
   startMemberFX(ME.id, ME.name, true);
 }
 
+function previewMemberFX(id){
+  if(!id || !RANK_CONFIG[id]) return;
+  startMemberFX(id, ID_MAP[id], true);
+}
+
 /* ================= GALLERY ================= */
 let galleryIdx=0, galleryInterval=null;
 function showGalleryImage(){
@@ -683,7 +640,7 @@ function prevImage(){ galleryIdx=(galleryIdx-1+CFG.GALLERY_IMAGES.length)%CFG.GA
 
 /* ================= NAVIGATION ================= */
 function navTo(id){
-  $("#load").classList.add("hide"); // ensure loading overlay is never blocking
+  $("#load").classList.add("hide");
   ["s-login","s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
   $("#"+id).classList.remove("hide");
   $("#dropdown").classList.add("hide");
@@ -716,21 +673,27 @@ function logout(){
 async function loadData(){
   try{
     const res=await fetch(SHEET_API_URL),json=await res.json();
-    let sumRows=json.summary,sumStart=sumRows.findIndex(r=>r[0]==="Member");
+    let sumRows=json.summary||[],sumStart=sumRows.findIndex(r=>String(r[0]).trim()==="Member");
     if(sumStart!==-1){
-      SUMMARY={totalBazar:sumRows[3][1],totalDep:sumRows[4][1],totalMeals:sumRows[5][1],cashLeft:sumRows[6][1],mealRate:sumRows[7][1]};
+      SUMMARY={
+        totalBazar:parseNum(sumRows[3]?.[1]),
+        totalDep:parseNum(sumRows[4]?.[1]),
+        totalMeals:parseNum(sumRows[5]?.[1]),
+        cashLeft:parseNum(sumRows[6]?.[1]),
+        mealRate:parseNum(sumRows[7]?.[1])
+      };
       MEMBERS=[];
       for(let i=sumStart+1;i<sumRows.length;i++){
-        if(sumRows[i][0]==="TOTAL")break;
+        if(String(sumRows[i][0]).trim()==="TOTAL")break;
         if(sumRows[i][0]){
           let rawName=String(sumRows[i][0]).trim(),cleanName=rawName;
           if(rawName.includes("Sammo")||rawName.includes("সাম্য")||rawName.includes("Guru"))cleanName="Guru";
           MEMBERS.push({
             name:cleanName,
-            meals:Number(sumRows[i][1]||0),
-            mealCost:sumRows[i][2],
-            dep:sumRows[i][3],
-            balance:sumRows[i][4],
+            meals:parseNum(sumRows[i][1]),
+            mealCost:parseNum(sumRows[i][2]),
+            dep:parseNum(sumRows[i][3]),
+            balance:parseNum(sumRows[i][4]),
             img:IMG_MAP[cleanName]||""
           });
         }
@@ -738,23 +701,72 @@ async function loadData(){
       const sorted=[...MEMBERS].sort((a,b)=>b.meals-a.meals);
       TOP_TWO_NAMES=sorted.slice(0,2).map(x=>x.name);
     }
-    let mealRows=json.meals,mStart=mealRows.findIndex(r=>r[0]==="Name");
+
+    let mealRows=json.meals||[],mStart=mealRows.findIndex(r=>String(r[0]).trim()==="Name");
     MEAL_HEADERS=[];DAILY_MEALS=[];
     if(mStart!==-1){
       mealRows[mStart].forEach((h,i)=>{if(h!=="")MEAL_HEADERS.push({name:h,colIdx:i})});
       for(let i=mStart+1;i<mealRows.length;i++){
         if(!mealRows[i][0])continue;
         DAILY_MEALS.push(MEAL_HEADERS.map(h=>mealRows[i][h.colIdx]));
-        if(mealRows[i][0]==="TOTAL")break;
+        if(String(mealRows[i][0]).trim()==="TOTAL")break;
       }
     }
-    let bazarRows=json.bazar,bazarStart=bazarRows.findIndex(r=>r[0]==="No.");
-    if(bazarStart!==-1){BAZAR=[];for(let i=bazarStart+1;i<bazarRows.length;i++)if(bazarRows[i][0]&&bazarRows[i][2])BAZAR.push({no:bazarRows[i][0],date:bazarRows[i][1],item:bazarRows[i][2],by:bazarRows[i][3],amount:bazarRows[i][4]})}
-    let basaRows=json.basa,basaStart=basaRows.findIndex(r=>r[0]==="নাম");
-    if(basaStart!==-1){BASA=[];for(let i=basaStart+1;i<basaRows.length;i++){if(basaRows[i][0]==="মোট")break;if(basaRows[i][0])BASA.push({name:basaRows[i][0],rent:basaRows[i][1],khala:basaRows[i][2],service:basaRows[i][3],electricity:basaRows[i][4],wifi:basaRows[i][5],total:basaRows[i][6],paid:basaRows[i][7]||0})}}
+
+    // ✅ FIXED BAZAR PARSING: include rows with empty item/date, parse commas
+    let bazarRows=json.bazar||[],bazarStart=bazarRows.findIndex(r=>String(r[0]).trim()==="No.");
+    if(bazarStart!==-1){
+      BAZAR=[];
+      for(let i=bazarStart+1;i<bazarRows.length;i++){
+        const row=bazarRows[i];
+        if(!row || row[0]==="" || row[0]==null) continue;
+        const no=row[0];
+        const date=row[1]?String(row[1]).trim():"-";
+        const item=row[2]?String(row[2]).trim():"-";
+        const by=row[3]?String(row[3]).trim():"-";
+        const amount=parseNum(row[4]);
+        if(item!=="-" || by!=="-" || amount>0){
+          BAZAR.push({no,date,item,by,amount});
+        }
+      }
+    }
+
+    let basaRows=json.basa||[],basaStart=basaRows.findIndex(r=>String(r[0]).trim()==="নাম");
+    if(basaStart!==-1){
+      BASA=[];
+      for(let i=basaStart+1;i<basaRows.length;i++){
+        if(String(basaRows[i][0]).trim()==="মোট")break;
+        if(basaRows[i][0]){
+          BASA.push({
+            name:basaRows[i][0],
+            rent:parseNum(basaRows[i][1]),
+            khala:parseNum(basaRows[i][2]),
+            service:parseNum(basaRows[i][3]),
+            electricity:parseNum(basaRows[i][4]),
+            wifi:parseNum(basaRows[i][5]),
+            total:parseNum(basaRows[i][6]),
+            paid:parseNum(basaRows[i][7]||0)
+          });
+        }
+      }
+    }
+
     let lendenRows=json.lenden||[],lStart=lendenRows.findIndex(r=>r[0]&&String(r[0]).includes("তারিখ"));
-    if(lStart===-1)lStart=lendenRows.findIndex(r=>r[0]==="Date");
-    if(lStart!==-1){LENDEN=[];for(let i=lStart+1;i<lendenRows.length;i++)if(lendenRows[i][0]||lendenRows[i][1])LENDEN.push({date:lendenRows[i][0]||"-",from:lendenRows[i][1]||"-",to:lendenRows[i][2]||"-",amount:lendenRows[i][3]||0,note:lendenRows[i][4]||""})}
+    if(lStart===-1)lStart=lendenRows.findIndex(r=>String(r[0]).trim()==="Date");
+    if(lStart!==-1){
+      LENDEN=[];
+      for(let i=lStart+1;i<lendenRows.length;i++){
+        if(lendenRows[i][0]||lendenRows[i][1]){
+          LENDEN.push({
+            date:lendenRows[i][0]||"-",
+            from:lendenRows[i][1]||"-",
+            to:lendenRows[i][2]||"-",
+            amount:parseNum(lendenRows[i][3]||0),
+            note:lendenRows[i][4]||""
+          });
+        }
+      }
+    }
     renderAll();
   }catch(e){console.error("Load failed:",e)}
 }
@@ -797,11 +809,6 @@ function card(m, forceId){
   </div>`;
 }
 
-function previewMemberFX(id){
-  if(!id || !RANK_CONFIG[id]) return;
-  startMemberFX(id, ID_MAP[id], true);
-}
-
 function renderAll(){
   if(ME){
     const m=MEMBERS.find(x=>x.name===ME.name)||MEMBERS[0];
@@ -818,14 +825,14 @@ function renderAll(){
         if(cfg.type==="sunlight") bClass += " silver-banner";
         else if(cfg.type==="stars") bClass += " star-banner";
         else if(cfg.type==="angry") bClass += " angry-banner";
-        banner.innerHTML = `<div class="${bClass}">${cfg.title}</div>`;
+        banner.innerHTML = `<div class="${bClass}" onclick="replayMyFX()" title="ক্লিক করে আবার অ্যানিমেশন দেখুন">${cfg.title}</div>`;
       } else {
         banner.innerHTML = "";
       }
     }
   }
   $("#membersGrid").innerHTML=MEMBERS.map(m=>`<div class="clickable">${card(m)}</div>`).join("");
-  if(SUMMARY.totalBazar){
+  if(SUMMARY.totalBazar || MEMBERS.length){
     $("#sum-bazar").textContent=money(SUMMARY.totalBazar);$("#sum-dep").textContent=money(SUMMARY.totalDep);
     $("#sum-meals").textContent=SUMMARY.totalMeals;$("#sum-left").textContent=money(SUMMARY.cashLeft);$("#sum-rate").textContent=money(SUMMARY.mealRate);
     $("#sum-table").innerHTML=MEMBERS.map(m=>`<tr><td>${m.name}</td><td>${m.meals}</td><td>${money(m.mealCost)}</td><td>${money(m.dep)}</td><td class="${m.balance>=0?'green':'red'}">${m.balance>=0?'পাবে ':'দেবে '}${money(Math.abs(m.balance))}</td></tr>`).join("");
@@ -833,17 +840,26 @@ function renderAll(){
   if(MEAL_HEADERS.length){
     $("#meals-thead").innerHTML="<tr>"+MEAL_HEADERS.map(h=>`<th>${h.name}</th>`).join("")+"</tr>";
     $("#meals-tbody").innerHTML=DAILY_MEALS.map(row=>{
-      let isTotal=row[0]==="TOTAL";
+      let isTotal=String(row[0]).trim()==="TOTAL";
       return `<tr ${isTotal?'style="background:var(--panel2);color:var(--accent);font-weight:bold"':''}>`+
-      row.map((cell,idx)=>{let v=cell;if(typeof cell==="number")v=idx===row.length-1?money(cell):idx!==0?cell.toFixed(1):cell;return `<td>${v||""}</td>`}).join("")+"</tr>";
+      row.map((cell,idx)=>{
+        let v=cell;
+        if(typeof cell==="number"){
+          v = (idx===row.length-1) ? money(cell) : (idx!==0 ? cell.toFixed(1) : cell);
+        } else if(cell!==null && cell!==undefined && cell!=="") {
+          const num=parseNum(cell);
+          if(idx===row.length-1 && String(cell).match(/[0-9০-৯]/)) v=money(num);
+        }
+        return `<td>${v||""}</td>`;
+      }).join("")+"</tr>";
     }).join("");
   }
-  $("#bazar-table").innerHTML=BAZAR.map(b=>`<tr><td>${b.no}</td><td>${b.date||'-'}</td><td>${b.item}</td><td>${b.by||'-'}</td><td>${money(b.amount)}</td></tr>`).join("");
+  $("#bazar-table").innerHTML=BAZAR.map(b=>`<tr><td>${b.no}</td><td>${b.date||'-'}</td><td>${b.item||'-'}</td><td>${b.by||'-'}</td><td>${money(b.amount)}</td></tr>`).join("");
   $("#basa-table").innerHTML=BASA.map(b=>`<tr><td>${b.name}</td><td>${money(b.rent)}</td><td>${money(b.khala)}</td><td>${money(b.service)}</td><td>${money(b.electricity)}</td><td>${money(b.wifi)}</td><td><b>${money(b.total)}</b></td><td class="green">${money(b.paid)}</td></tr>`).join("");
   $("#lenden-table").innerHTML=LENDEN.map(l=>`<tr><td>${l.date}</td><td class="green">${l.from}</td><td class="red">${l.to}</td><td><b>${money(l.amount)}</b></td><td>${l.note}</td></tr>`).join("");
 }
 
-/* ================= LOGIN WITH STRICT AUDIO + LOAD SYNC ================= */
+/* ================= LOGIN: 13s MUSIC + 100% LOAD SYNC ================= */
 let isLoggingIn = false;
 async function login(){
   if(isLoggingIn) return;
@@ -858,35 +874,63 @@ async function login(){
   isLoggingIn = true;
   clearFX();
   stopAllAudio();
-
   $("#err").textContent = "";
 
-  // 1. Start intro audio + loading bar + data fetch ALL together
-  const introP = playIntroAndWait();
-  const loadP  = runLoadPromise();
-  const dataP  = loadData().catch(e => { console.error("loadData failed:", e); });
+  // 1. Play intro audio synchronously inside user gesture
+  try{
+    successAudio.pause();
+    successAudio.currentTime = 0;
+    successAudio.play().catch(e=>console.warn("Intro audio blocked:", e.message));
+  }catch(e){ console.warn("Intro audio error:", e); }
 
-  // 2. Wait until ALL THREE complete:
-  //    - banega_first_5_sec.mp3 completely ends
-  //    - loading bar hits 100% AND hides #load
-  //    - data loaded
-  await Promise.all([introP, loadP, dataP]);
+  // 2. Show loading overlay
+  const load = $("#load"), bar = $("#bar"), pct = $("#pct");
+  load.classList.remove("hide");
+  bar.style.width = "0%";
+  pct.textContent = "0%";
 
-  // 3. Now hide login, show dashboard & profile
-  $("#load").classList.add("hide");
+  // Wait a tick for metadata if needed, then determine total duration (~13s or actual audio duration)
+  await new Promise(r=>setTimeout(r, 100));
+  const durMs = (isFinite(successAudio.duration) && successAudio.duration > 2)
+    ? successAudio.duration * 1000
+    : 13000;
+
+  // Start data loading in parallel
+  const dataPromise = loadData().catch(e=>console.error("loadData err:", e));
+
+  // Animate loading bar to hit 100% exactly when audio duration ends
+  const startTime = Date.now();
+  await new Promise((resolve)=>{
+    const timer = setInterval(()=>{
+      const elapsed = Date.now() - startTime;
+      const ratio = Math.min(1, elapsed / durMs);
+      const p = Math.round(ratio * 100);
+      bar.style.width = p + "%";
+      pct.textContent = p + "%";
+      if(ratio >= 1){
+        clearInterval(timer);
+        resolve();
+      }
+    }, 60);
+  });
+
+  // Ensure data is ready and audio has finished
+  await dataPromise;
+
+  // 3. Hide loading screen, switch to Dashboard & render profile
+  load.classList.add("hide");
   ME = { id:v, name:ID_MAP[v] };
   $("#idIn").value = "";
   $("#menuBtn").classList.remove("hide");
   navTo("s-dash");
   renderAll();
 
-  // 4. Trigger member-specific FX & sound ONLY after intro audio is done
+  // 4. After intro audio ended & loading 100%, play user's rank FX/sound
   setTimeout(()=>{
     startMemberFX(ME.id, ME.name, true);
-    console.log("✅ Login success — profile FX started after intro audio finished");
+    isLoggingIn = false;
+    console.log("✅ Login success — profile FX started after 13s intro & 100% load");
   }, 150);
-
-  isLoggingIn = false;
 }
 
 /* ================= INIT ================= */
