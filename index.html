@@ -53,25 +53,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .fc .tier{text-align:center;font-weight:800;font-size:.8rem;margin-top:8px;letter-spacing:1px}
 .clickable{cursor:pointer;transition:transform .2s}.clickable:hover{transform:translateY(-4px)}
 
-/* Rank Ribbons */
-.rank-ribbon{
-  position:absolute;top:0;left:0;right:0;
-  font-size:.65rem;font-weight:900;text-align:center;
-  padding:4px 4px;letter-spacing:1.2px;text-transform:uppercase;
-  z-index:3;
-}
+.rank-ribbon{position:absolute;top:0;left:0;right:0;font-size:.65rem;font-weight:900;text-align:center;padding:4px 4px;letter-spacing:1.2px;text-transform:uppercase;z-index:3}
 
 /* 1st & 2nd Legendary Gold */
-.fc.legendary-card{
-  border:2.5px solid #ffd700;
-  box-shadow:0 0 25px rgba(255,215,0,.75), 0 10px 30px #0008;
-  background:linear-gradient(135deg,#fff7cc,#ffd700,#ffb700,#fff3b0,#ffd700)!important;
-}
-.fc.legendary-card::before{
-  content:"";position:absolute;inset:-2px;border-radius:20px;
-  background:conic-gradient(from 0deg,#ffd700,#fff,#ff9f1c,#ffd700,#ffe680,#ffd700);
-  z-index:-1;animation:spinBorder 3.5s linear infinite;filter:blur(6px);opacity:.85;
-}
+.fc.legendary-card{border:2.5px solid #ffd700;box-shadow:0 0 25px rgba(255,215,0,.75), 0 10px 30px #0008;background:linear-gradient(135deg,#fff7cc,#ffd700,#ffb700,#fff3b0,#ffd700)!important}
+.fc.legendary-card::before{content:"";position:absolute;inset:-2px;border-radius:20px;background:conic-gradient(from 0deg,#ffd700,#fff,#ff9f1c,#ffd700,#ffe680,#ffd700);z-index:-1;animation:spinBorder 3.5s linear infinite;filter:blur(6px);opacity:.85}
 @keyframes spinBorder{to{transform:rotate(360deg)}}
 .fc.legendary-card .rank-ribbon{background:linear-gradient(90deg,#b8860b,#ffd700,#b8860b);color:#2b1a00;box-shadow:0 2px 8px #0004}
 .fc.legendary-card .nm{color:#3b2500;font-weight:900}
@@ -80,47 +66,26 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 @keyframes crownBounce{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-4px) rotate(8deg)}}
 
 /* 3rd Silver / Sunlight */
-.fc.silver-card{
-  border:2.5px solid #38bdf8;
-  background:linear-gradient(135deg,#e0f2fe,#bae6fd,#7dd3fc,#e0f2fe)!important;
-  box-shadow:0 0 22px rgba(56,189,248,.65),0 10px 30px #0007;
-}
+.fc.silver-card{border:2.5px solid #38bdf8;background:linear-gradient(135deg,#e0f2fe,#bae6fd,#7dd3fc,#e0f2fe)!important;box-shadow:0 0 22px rgba(56,189,248,.65),0 10px 30px #0007}
 .fc.silver-card .rank-ribbon{background:linear-gradient(90deg,#0369a1,#38bdf8,#0369a1);color:#fff}
 .fc.silver-card .nm{color:#0c4a6e;font-weight:900}
 .fc.silver-card .rt{background:#0284c7;color:#fff}
 
 /* 4th Starry */
-.fc.star-card{
-  border:2.5px solid #c084fc;
-  background:linear-gradient(135deg,#f3e8ff,#e9d5ff,#d8b4fe,#f3e8ff)!important;
-  box-shadow:0 0 22px rgba(192,132,252,.65),0 10px 30px #0007;
-}
+.fc.star-card{border:2.5px solid #c084fc;background:linear-gradient(135deg,#f3e8ff,#e9d5ff,#d8b4fe,#f3e8ff)!important;box-shadow:0 0 22px rgba(192,132,252,.65),0 10px 30px #0007}
 .fc.star-card .rank-ribbon{background:linear-gradient(90deg,#6b21a8,#c084fc,#6b21a8);color:#fff}
 .fc.star-card .nm{color:#4c1d95;font-weight:900}
 .fc.star-card .rt{background:#7e22ce;color:#fff}
 
 /* Last Boy Angry */
-.fc.angry-card{
-  border:2.5px solid #ef4444;
-  background:linear-gradient(135deg,#fee2e2,#fca5a5,#f87171,#fecaca)!important;
-  box-shadow:0 0 24px rgba(239,68,68,.75),0 10px 30px #0008;
-}
+.fc.angry-card{border:2.5px solid #ef4444;background:linear-gradient(135deg,#fee2e2,#fca5a5,#f87171,#fecaca)!important;box-shadow:0 0 24px rgba(239,68,68,.75),0 10px 30px #0008}
 .fc.angry-card .rank-ribbon{background:linear-gradient(90deg,#7f1d1d,#ef4444,#7f1d1d);color:#fff}
 .fc.angry-card .nm{color:#7f1d1d;font-weight:900}
 .fc.angry-card .rt{background:#dc2626;color:#fff;box-shadow:0 0 10px #ef4444}
 .fc .angry-sticker{position:absolute;top:24px;right:8px;font-size:1.4rem;z-index:4;animation:angryJitter .6s infinite}
 @keyframes angryJitter{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
 
-/* Dashboard Profile Banner (Clickable) */
-.congrats-banner{
-  background:linear-gradient(135deg,#ffd700,#ff9f1c,#ffd700);
-  color:#2b1a00;font-weight:900;text-align:center;padding:10px 14px;
-  border-radius:14px;margin-bottom:12px;font-size:.95rem;
-  box-shadow:0 0 20px rgba(255,215,0,.7);
-  animation:bannerRise 1.2s cubic-bezier(.2,.8,.2,1) both, bannerPulse 1.6s 1.2s infinite alternate;
-  max-width:380px;margin-left:auto;margin-right:auto;
-  cursor:pointer;user-select:none;
-}
+.congrats-banner{background:linear-gradient(135deg,#ffd700,#ff9f1c,#ffd700);color:#2b1a00;font-weight:900;text-align:center;padding:10px 14px;border-radius:14px;margin-bottom:12px;font-size:.95rem;box-shadow:0 0 20px rgba(255,215,0,.7);animation:bannerRise 1.2s cubic-bezier(.2,.8,.2,1) both, bannerPulse 1.6s 1.2s infinite alternate;max-width:380px;margin-left:auto;margin-right:auto;cursor:pointer;user-select:none}
 .congrats-banner:active{transform:scale(.97)}
 @keyframes bannerRise{0%{opacity:0;transform:translateY(45px) scale(.85)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes bannerPulse{from{transform:scale(1)}to{transform:scale(1.03)}}
@@ -128,25 +93,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .congrats-banner.star-banner{background:linear-gradient(135deg,#e9d5ff,#c084fc,#e9d5ff);color:#3b0764;box-shadow:0 0 20px rgba(192,132,252,.7)}
 .congrats-banner.angry-banner{background:linear-gradient(135deg,#fca5a5,#ef4444,#fca5a5);color:#450a0a;box-shadow:0 0 20px rgba(239,68,68,.8)}
 
-/* Floating Rising Popup Text */
-#rank-popup{
-  position:fixed;top:16%;left:50%;transform:translateX(-50%);
-  z-index:10000;pointer-events:none;text-align:center;
-  font-size:clamp(1rem,3.2vw,1.45rem);font-weight:900;
-  padding:12px 24px;border-radius:999px;
-  background:rgba(0,0,0,.82);color:#ffd700;
-  border:2px solid #ffd700;
-  box-shadow:0 0 28px rgba(255,215,0,.85);
-  white-space:nowrap;max-width:94vw;
-  animation:riseAndFade 3.2s ease-out forwards;
-}
-@keyframes riseAndFade{
-  0%{opacity:0;transform:translate(-50%,40px) scale(.75)}
-  15%{opacity:1;transform:translate(-50%,0) scale(1.05)}
-  25%{transform:translate(-50%,-4px) scale(1)}
-  78%{opacity:1;transform:translate(-50%,-26px) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-65px) scale(.95)}
-}
+#rank-popup{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:10000;pointer-events:none;text-align:center;font-size:clamp(1rem,3.2vw,1.45rem);font-weight:900;padding:12px 24px;border-radius:999px;background:rgba(0,0,0,.82);color:#ffd700;border:2px solid #ffd700;box-shadow:0 0 28px rgba(255,215,0,.85);white-space:nowrap;max-width:94vw;animation:riseAndFade 3.2s ease-out forwards}
+@keyframes riseAndFade{0%{opacity:0;transform:translate(-50%,40px) scale(.75)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}25%{transform:translate(-50%,-4px) scale(1)}78%{opacity:1;transform:translate(-50%,-26px) scale(1)}100%{opacity:0;transform:translate(-50%,-65px) scale(.95)}}
 
 #modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
 .menu-btn{position:absolute;top:16px;right:16px;background:var(--panel2);border:1px solid var(--border);color:var(--accent);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;z-index:30}
@@ -190,27 +138,12 @@ td{padding:10px;border:1px solid var(--border)}
 .dig-period{font-size:.85rem;color:var(--muted);font-weight:700;letter-spacing:3px}
 .clock-date{margin-top:8px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:8px;position:relative;z-index:1}
 
-/* Popup Video & Countdown Card */
-.popup-card{
-  background:var(--panel);border:1px solid var(--border);border-radius:20px;
-  padding:12px;max-width:320px;width:100%;flex:0 1 320px;
-  backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;
-  display:flex;flex-direction:column;align-items:center;text-align:center;
-  position:relative;overflow:hidden;
-}
-.popup-card::before{
-  content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;
-  background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 60%);
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.6;
-}
+/* Popup Video & Countdown Card (Local MP4) */
+.popup-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:12px;max-width:320px;width:100%;flex:0 1 320px;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0004;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden}
+.popup-card::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,var(--accent),var(--accent2),transparent 60%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.6}
 .popup-head{font-size:.78rem;font-weight:800;color:var(--accent);letter-spacing:1px;margin-bottom:8px;position:relative;z-index:1}
-.popup-video-wrap{
-  width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
-  border:1px solid var(--border);background:#000;position:relative;z-index:1;
-  margin-bottom:8px;
-}
-.popup-video-wrap iframe{width:100%;height:100%;border:0;display:block}
+.popup-video-wrap{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#000;position:relative;z-index:1;margin-bottom:8px;display:flex;align-items:center;justify-content:center}
+.popup-video-wrap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .popup-title{font-size:.82rem;font-weight:800;color:var(--text);margin-bottom:8px;line-height:1.35;position:relative;z-index:1}
 .countdown-label{font-size:.72rem;color:var(--muted);margin-bottom:6px;position:relative;z-index:1}
 .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;position:relative;z-index:1}
@@ -227,17 +160,10 @@ td{padding:10px;border:1px solid var(--border)}
 /* ========== FX OVERLAY ========== */
 #fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
 .fx-particle{position:fixed;top:-50px;pointer-events:none;will-change:transform,opacity;animation-name:fxFall;animation-timing-function:linear;animation-fill-mode:forwards}
-@keyframes fxFall{
-  0%{transform:translateY(-40px) rotate(0deg) scale(.8);opacity:1}
-  85%{opacity:1}
-  100%{transform:translateY(112vh) rotate(480deg) scale(1.1);opacity:0}
-}
+@keyframes fxFall{0%{transform:translateY(-40px) rotate(0deg) scale(.8);opacity:1}85%{opacity:1}100%{transform:translateY(112vh) rotate(480deg) scale(1.1);opacity:0}}
 .fx-burst{position:fixed;width:0;height:0;pointer-events:none}
 .fx-burst span{position:absolute;font-size:22px;animation:burstGo .9s ease-out forwards}
-@keyframes burstGo{
-  0%{transform:translate(0,0) scale(.3);opacity:1}
-  100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}
-}
+@keyframes burstGo{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}}
 #sunlight-rays{position:fixed;inset:-50%;pointer-events:none;z-index:1;background:conic-gradient(from 0deg at 50% 0%,transparent 0deg,rgba(255,235,150,.24) 15deg,transparent 30deg,rgba(255,235,150,.18) 45deg,transparent 60deg,rgba(255,235,150,.24) 75deg,transparent 90deg,rgba(255,235,150,.18) 105deg,transparent 120deg,rgba(255,235,150,.24) 135deg,transparent 150deg);animation:sunRotate 18s linear infinite;opacity:0;transition:opacity .6s}
 #sunlight-rays.active{opacity:1}
 @keyframes sunRotate{to{transform:rotate(360deg)}}
@@ -249,7 +175,7 @@ const CFG={
   SUCCESS_SOUND:"banega_first_5_sec.mp3?v=7",
   ERROR_SOUND:"sounds/wrong.mp3?v=7",
   YOUTUBE_VIDEO_ID:"q6e_b0NERCA",
-  POPUP_VIDEO_ID:"ciBnbRssHno",
+  POPUP_VIDEO_LOCAL: encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4"),
   CONGRATS_SOUND:"congratulation.mp3",
   ANGRY_SOUND:"Angry scream - Sound Effect 2019.mp3",
   TWINKLE_SOUND:"Twinkling Stars Sound Effect.mp3",
@@ -373,7 +299,7 @@ function getRankInfo(m, list = MEMBERS){
       <div class="popup-card hide" id="offPopup">
         <div class="popup-head">🎬 ছুটির ঘোষণা</div>
         <div class="popup-video-wrap" id="popupVideoWrap">
-          <div id="popup-yt-player"></div>
+          <video id="popupVideo" playsinline loop preload="auto"></video>
         </div>
         <div class="popup-title">🏠 ২৫ ডিসেম্বর থেকে varsity OFF — সবাই বাড়ি যাবো!</div>
         <div class="countdown-label">⏳ বাড়ি যাওয়ার বাকি সময়:</div>
@@ -526,10 +452,7 @@ let rareSoundIdx = 0;
 function playRareAudio(){
   rareSoundIdx = 0;
   const tryPlay = () => {
-    if(rareSoundIdx >= CFG.RARE_SOUNDS.length){
-      console.warn("Rare sound candidates exhausted");
-      return;
-    }
+    if(rareSoundIdx >= CFG.RARE_SOUNDS.length){ console.warn("Rare sound candidates exhausted"); return; }
     rareAudio.src = encodeURI(CFG.RARE_SOUNDS[rareSoundIdx]);
     rareAudio.currentTime = 0;
     rareAudio.play().catch(()=>{ rareSoundIdx++; tryPlay(); });
@@ -566,9 +489,7 @@ function toggleGalleryMusic(){
   }
 }
 
-/* ================= POPUP VIDEO + COUNTDOWN (25 DEC MIDNIGHT) ================= */
-let popupPlayer = null;
-let popupPlayerReady = false;
+/* ================= POPUP VIDEO (LOCAL MP4) + COUNTDOWN (25 DEC MIDNIGHT) ================= */
 let popupClosed = false;
 let popupCountdownTimer = null;
 
@@ -577,66 +498,54 @@ function getOffTargetDate(){
   const year = now.getFullYear();
   // 25 December 23:59:59 (রাত ১২টা পর্যন্ত)
   const target = new Date(year, 11, 25, 23, 59, 59);
-  // যদি ২৫ ডিসেম্বর রাত ১২টা পার হয়ে যায়, তবে আর দেখাবে না
   if(now > target) return null;
   return target;
 }
 
+function stopPopupVideo(){
+  const v = document.getElementById("popupVideo");
+  if(v){
+    try{
+      v.pause();
+      v.currentTime = 0;
+      v.muted = true;
+      v.removeAttribute("src");
+      v.load();
+    }catch(e){}
+  }
+}
+
 function stopAndClosePopupVideo(){
   popupClosed = true;
-  try{
-    if(popupPlayer){
-      if(popupPlayer.stopVideo) popupPlayer.stopVideo();
-      if(popupPlayer.destroy) popupPlayer.destroy();
-    }
-  }catch(e){}
-  popupPlayer = null;
-  popupPlayerReady = false;
-  const wrap = $("#popupVideoWrap");
-  if(wrap) wrap.innerHTML = '<div id="popup-yt-player"></div>';
+  stopPopupVideo();
+  if(popupCountdownTimer){ clearInterval(popupCountdownTimer); popupCountdownTimer = null; }
   const pop = $("#offPopup");
   if(pop) pop.classList.add("hide");
 }
 
-function createPopupPlayer(){
-  if(popupPlayer || popupClosed) return;
-  const target = getOffTargetDate();
-  if(!target) return;
-  const el = document.getElementById("popup-yt-player");
-  if(!el) return;
-  if(!(window.YT && YT.Player)) return;
-
-  popupPlayer = new YT.Player("popup-yt-player", {
-    videoId: CFG.POPUP_VIDEO_ID,
-    playerVars: {
-      autoplay: 1,
-      controls: 0,
-      rel: 0,
-      modestbranding: 1,
-      playsinline: 1,
-      enablejsapi: 1
-    },
-    events: {
-      onReady: function(ev){
-        popupPlayerReady = true;
-        try {
-          ev.target.unMute();
-          ev.target.setVolume(100);
-          ev.target.playVideo();
-        } catch(e){}
-      },
-      onStateChange: function(ev){}
-    }
-  });
+function tryPlayPopupVideo(){
+  const v = document.getElementById("popupVideo");
+  if(!v || popupClosed) return;
+  v.muted = false;
+  v.volume = 1;
+  const p = v.play();
+  if(p && p.catch){
+    p.catch(()=>{
+      // অটো-প্লে ব্লক হলে মিউট করে চালু রাখবো, পরের ট্যাপে সাউন্ড চালু হবে
+      v.muted = true;
+      v.play().catch(()=>{});
+    });
+  }
 }
 
 function unlockPopupAudio(){
-  if(popupClosed || !popupPlayer || !popupPlayerReady) return;
-  try{
-    popupPlayer.unMute();
-    popupPlayer.setVolume(100);
-    popupPlayer.playVideo();
-  }catch(e){}
+  const v = document.getElementById("popupVideo");
+  if(!v || popupClosed) return;
+  if(v.muted){
+    v.muted = false;
+    v.volume = 1;
+    v.play().catch(()=>{});
+  }
 }
 
 function initPopupAndCountdown(){
@@ -649,21 +558,24 @@ function initPopupAndCountdown(){
   }
   popupClosed = false;
   if(pop) pop.classList.remove("hide");
+
+  const v = document.getElementById("popupVideo");
+  if(v && !v.dataset.loadedVideo){
+    v.dataset.loadedVideo = "1";
+    v.src = CFG.POPUP_VIDEO_LOCAL;
+    v.load();
+  }
+  tryPlayPopupVideo();
+
   updateCountdown();
   if(popupCountdownTimer) clearInterval(popupCountdownTimer);
   popupCountdownTimer = setInterval(updateCountdown, 1000);
-
-  // Create YT player if API ready, else API callback will create
-  if(window.YT && YT.Player) createPopupPlayer();
 }
 
 function updateCountdown(){
   const target = getOffTargetDate();
   if(!target){
-    const pop = $("#offPopup");
-    if(pop) pop.classList.add("hide");
     stopAndClosePopupVideo();
-    if(popupCountdownTimer){ clearInterval(popupCountdownTimer); popupCountdownTimer = null; }
     return;
   }
   const now = new Date();
@@ -683,18 +595,7 @@ function updateCountdown(){
   if(cdS) cdS.textContent = toBn(s, 2);
 }
 
-window.onYouTubeIframeAPIReady = function(){
-  createPopupPlayer();
-};
-
-(function loadYTAPI(){
-  const tag = document.createElement('script');
-  tag.src = "https://www.youtube.com/iframe_api";
-  tag.async = true;
-  document.head.appendChild(tag);
-})();
-
-// First interaction unmutes/plays popup video if autoplay was blocked
+// প্রথম যেকোনো ট্যাপ/ক্লিকেই সাউন্ড আনমিউট হবে
 window.addEventListener('pointerdown', unlockPopupAudio, { once: true });
 
 /* ================= FX SYSTEM ================= */
@@ -868,7 +769,6 @@ function logout(){
   $("#idIn").value = "";
   $("#err").textContent = "";
   $("#myProfileBanner").innerHTML = "";
-  // ২৫ ডিসেম্বরের আগে হলে আবার পপআপ দেখাবে
   initPopupAndCountdown();
   console.log("🚪 Logged out");
 }
@@ -1064,7 +964,7 @@ function renderAll(){
 let isLoggingIn = false;
 async function login(){
   if(isLoggingIn) return;
-  // ✅ প্রবেশ করো ক্লিক করলেই পপআপ ভিডিও/অডিও বন্ধ ও ক্লোজ হবে
+  // ✅ প্রবেশ ক্লিক করলেই লোকাল পপআপ ভিডিও/অডিও সাথে সাথে বন্ধ
   stopAndClosePopupVideo();
 
   const v=$("#idIn").value.trim();
