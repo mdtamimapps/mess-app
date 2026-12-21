@@ -139,7 +139,7 @@ td{padding:10px;border:1px solid var(--border)}
 .clock-switch-btn{width:auto;margin:0;padding:6px 14px;border-radius:20px;font-size:.75rem;background:var(--panel2);color:var(--accent);border:1px solid var(--accent);font-weight:700;transition:.2s}
 .clock-switch-btn:hover{background:var(--accent);color:var(--btn-text)}
 
-/* গোল ঘড়ির স্ক্রিন (ভিডিও + ঘড়ি একই জায়গায়) */
+/* গোল ঘড়ির স্ক্রিন (ভিডিও + ঘড়ি একই জায়গায়) */
 .watch-screen{
   position:relative;width:205px;height:205px;margin:4px auto 6px;
   border-radius:50%;overflow:hidden;
@@ -163,13 +163,11 @@ td{padding:10px;border:1px solid var(--border)}
 .video-layer video,.video-layer iframe{
   width:100%;height:100%;object-fit:cover;display:block;border:0;background:#000;
 }
-/* ধাপ ২: মিডিয়াম/হালকা ব্লেন্ড */
+/* ধাপ ২: মিডিয়াম/হালকা ব্লেন্ড */
 .watch-screen.phase-mid .video-layer{opacity:.45}
 .watch-screen.phase-mid .clock-layer{opacity:.68;transform:scale(.96)}
-/* ধাপ ৩: স্পষ্ট ঘড়ি — ভিডিও হালকাভাবে পেছনে চলতে থাকবে */
-.watch-screen.phase-clear .video-layer{opacity:.22;pointer-events:none}
-.watch-screen.phase-clear .analog-clock svg circle:first-of-type{fill-opacity:.55}
-.watch-screen.phase-clear .dig-time,.watch-screen.phase-clear .dig-period{text-shadow:0 0 6px #000,0 0 3px #000}
+/* ধাপ ৩: স্পষ্ট ঘড়ি (ভিডিও ভিজ্যুয়ালি হাইড, অডিও লগইন পর্যন্ত চলতে পারে) */
+.watch-screen.phase-clear .video-layer{opacity:0;pointer-events:none}
 .watch-screen.phase-clear .clock-layer{opacity:1;transform:scale(1);pointer-events:auto}
 
 .analog-clock svg{filter:drop-shadow(0 0 12px rgba(46,230,168,.25));display:block}
@@ -178,7 +176,7 @@ td{padding:10px;border:1px solid var(--border)}
 .dig-period{font-size:.8rem;color:var(--muted);font-weight:700;letter-spacing:3px}
 .clock-date{margin-top:6px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:8px;position:relative;z-index:1}
 
-/* কাউন্টডাউন সেকশন — ঘড়ির নিচেই */
+/* কাউন্টডাউন সেকশন — ঘড়ির নিচেই */
 .countdown-section{
   margin-top:10px;padding-top:10px;
   border-top:1px dashed var(--border);
@@ -215,11 +213,11 @@ const CFG={
   POPUP_VIDEO_CANDIDATES:[
     "popup.mp4",
     "popup-video.mp4",
+    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFC")),
+    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFD")),
     encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFC")),
     encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFD")),
-    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFC")),
-    encodeURI("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4".normalize("NFD")),
-    encodeURIComponent("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4")
+    encodeURIComponent("স্বপ্ন যাবে বাড়ি _ গ্রামীণফোন.mp4")
   ],
   CONGRATS_SOUND:"congratulation.mp3",
   ANGRY_SOUND:"Angry scream - Sound Effect 2019.mp3",
@@ -313,7 +311,7 @@ function getRankInfo(m, list = MEMBERS){
         <button class="clock-switch-btn" onclick="toggleClockMode()" id="clockSwitchBtn">Digital →</button>
       </div>
 
-      <!-- গোল স্ক্রিন: এখানেই প্রথমে ভিডিও, তারপর মিডিয়াম ব্লেন্ড, শেষে স্পষ্ট ঘড়ি -->
+      <!-- গোল স্ক্রিন: এখানেই প্রথমে ভিডিও, তারপর মিডিয়াম ব্লেন্ড, শেষে স্পষ্ট ঘড়ি -->
       <div class="watch-screen" id="watchScreen" onclick="onWatchScreenTap()">
         <div class="video-layer" id="popupVideoLayer">
           <video id="popupVideo" playsinline loop preload="auto"></video>
@@ -346,7 +344,7 @@ function getRankInfo(m, list = MEMBERS){
 
       <div class="clock-date" id="clockDate">তারিখ লোড হচ্ছে...</div>
 
-      <!-- কাউন্টডাউন ঠিক ঘড়ির নিচে -->
+      <!-- কাউন্টডাউন ঠিক ঘড়ির নিচে -->
       <div class="countdown-section hide" id="offPopup">
         <div class="countdown-title">🎬 ছুটির ঘোষণা</div>
         <div class="countdown-desc">🏠 ২৫ ডিসেম্বর থেকে varsity OFF — সবাই বাড়ি যাবো!</div>
@@ -600,11 +598,11 @@ function setPhase(phase){
 function scheduleWatchPhases(){
   clearPhaseTimers();
   setPhase("video"); // প্রথমে শুধু ভিডিও
-  // ২.৬ সেকেন্ড পর: হালকা/মিডিয়াম ব্লেন্ড (ঘড়ি ও ভিডিও একসাথে দেখা যাবে)
+  // ২.৬ সেকেন্ড পর: হালকা/মিডিয়াম ব্লেন্ড (ঘড়ি ও ভিডিও একসাথে দেখা যাবে)
   phaseTimerMid = setTimeout(()=>{
     if(!popupClosed) setPhase("mid");
   }, 2600);
-  // ৫.৪ সেকেন্ড পর: স্পষ্ট ঘড়ি (ভিডিও হালকাভাবে পেছনে চলতে থাকবে, অডিও লগইন পর্যন্ত চলতে থাকে)
+  // ৫.৪ সেকেন্ড পর: স্পষ্ট ঘড়ি (ভিডিও ভিজ্যুয়ালি মিলিয়ে যাবে, অডিও লগইন পর্যন্ত চলতে থাকবে)
   phaseTimerClear = setTimeout(()=>{
     if(!popupClosed) setPhase("clear");
   }, 5400);
@@ -618,7 +616,7 @@ function onWatchScreenTap(){
     v.volume = 1;
     v.play().catch(()=>{});
   } else {
-    // ট্যাপ করলে সরাসরি স্পষ্ট ঘড়িতে চলে যাবে
+    // ট্যাপ করলে সরাসরি স্পষ্ট ঘড়িতে চলে যাবে
     clearPhaseTimers();
     setPhase("clear");
   }
@@ -670,7 +668,7 @@ function initPopupAndCountdown(){
   const layer = document.getElementById("popupVideoLayer");
 
   if(!target){
-    // ২৫ ডিসেম্বর রাত ১২টার পর: ভিডিও/কাউন্টডাউন থাকবে না, শুধু স্পষ্ট ঘড়ি
+    // ২৫ ডিসেম্বর রাত ১২টার পর: ভিডিও/কাউন্টডাউন থাকবে না, শুধু স্পষ্ট ঘড়ি
     if(pop) pop.classList.add("hide");
     if(layer) layer.innerHTML = "";
     stopAndClosePopupVideo();
