@@ -13,7 +13,9 @@
 [data-theme="light"]{--bg1:#fff;--bg2:#eef2f7;--panel:#ffffffdd;--panel-solid:#fff;--panel2:#e8eef7;--border:#d6deeb;--text:#111827;--muted:#64748b;--accent:#2563eb;--accent2:#06b6d4;--btn-text:#fff;--input:#fff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:system-ui,"Noto Sans Bengali",sans-serif;color:var(--text);background:radial-gradient(circle at 50% 0%,var(--bg1),var(--bg2) 65%);background-attachment:fixed;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);overflow-x:hidden;width:100%;transition:.3s}
-.wrap{width:100%;max-width:960px;margin:0 auto;padding:16px;position:relative}
+body.shake{animation:bodyShake .45s ease-in-out}
+@keyframes bodyShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,3px)}}
+.wrap{width:100%;max-width:960px;margin:0 auto;padding:16px;position:relative;z-index:2}
 .hide{display:none!important}
 h1{margin:8px 0 2px;text-align:center;font-size:1.3rem;color:var(--accent);letter-spacing:1px}
 .sub{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:14px}
@@ -34,7 +36,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .bar{width:min(320px,80vw);height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 #pct{font-weight:700;color:var(--accent);font-size:1.1rem}
-.fc{position:relative;width:100%;max-width:260px;border-radius:18px;padding:14px 12px 12px;color:#111;box-shadow:0 10px 30px #0006;overflow:hidden}
+.fc{position:relative;width:100%;max-width:260px;border-radius:18px;padding:14px 12px 12px;color:#111;box-shadow:0 10px 30px #0006;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .fc .nm{font-weight:800;font-size:.95rem;text-transform:uppercase;text-align:center;border-bottom:2px solid #0003;padding-bottom:6px;margin:0 0 8px 40px;letter-spacing:.5px}
 .fc .rt{position:absolute;top:12px;left:12px;background:#0003;color:#fff;border-radius:50%;width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1;font-size:1.1rem}
 .fc .rt small{font-size:.5rem;font-weight:600;margin-top:2px}
@@ -44,6 +46,37 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px
 .stats b{display:block;font-size:.8rem}.stats span{font-size:.58rem;opacity:.9}
 .fc .tier{text-align:center;font-weight:800;font-size:.8rem;margin-top:8px;letter-spacing:1px}
 .clickable{cursor:pointer;transition:transform .2s}.clickable:hover{transform:translateY(-4px)}
+
+/* ✨ LEGENDARY CARD DESIGN (Top 2) */
+.fc.legendary-card{
+  border:2.5px solid #ffd700;
+  box-shadow:0 0 25px rgba(255,215,0,.75), 0 10px 30px #0008;
+  background:linear-gradient(135deg,#fff7cc,#ffd700,#ffb700,#fff3b0,#ffd700)!important;
+}
+.fc.legendary-card::before{
+  content:"";position:absolute;inset:-2px;border-radius:20px;
+  background:conic-gradient(from 0deg,#ffd700,#fff,#ff9f1c,#ffd700,#ffe680,#ffd700);
+  z-index:-1;animation:spinBorder 3.5s linear infinite;filter:blur(6px);opacity:.85;
+}
+@keyframes spinBorder{to{transform:rotate(360deg)}}
+.fc.legendary-card .nm{color:#3b2500;font-weight:900;text-shadow:0 1px 0 #fff8}
+.fc.legendary-card .rt{background:linear-gradient(135deg,#ffd700,#ff9f1c);color:#3b2500;box-shadow:0 0 12px #ffd700}
+.fc .crown-badge{position:absolute;top:8px;right:10px;font-size:1.4rem;filter:drop-shadow(0 0 8px #ffd700);animation:crownBounce 1.4s ease-in-out infinite}
+@keyframes crownBounce{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-5px) rotate(8deg)}}
+.fc .leg-ribbon{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,#b8860b,#ffd700,#b8860b);color:#2b1a00;font-size:.62rem;font-weight:900;text-align:center;padding:2px 0;letter-spacing:2px;text-transform:uppercase}
+.fc.legendary-card{padding-top:22px}
+
+/* Congratulation Banner */
+.congrats-banner{
+  background:linear-gradient(135deg,#ffd700,#ff9f1c,#ffd700);
+  color:#2b1a00;font-weight:900;text-align:center;padding:10px 14px;
+  border-radius:14px;margin-bottom:12px;font-size:.95rem;
+  box-shadow:0 0 20px rgba(255,215,0,.7);
+  animation:bannerPulse 1.6s infinite alternate;
+  max-width:360px;margin-left:auto;margin-right:auto;
+}
+@keyframes bannerPulse{from{transform:scale(1)}to{transform:scale(1.03)}}
+
 #modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
 .menu-btn{position:absolute;top:16px;right:16px;background:var(--panel2);border:1px solid var(--border);color:var(--accent);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;z-index:30}
 .dropdown{position:absolute;top:60px;right:10px;background:var(--panel-solid);border:1px solid var(--accent);border-radius:12px;padding:8px;z-index:30;display:flex;flex-direction:column;gap:8px;min-width:200px;max-width:calc(100vw - 20px);box-shadow:0 10px 30px #0006;max-height:85vh;overflow-y:auto}
@@ -80,6 +113,25 @@ td{padding:10px;border:1px solid var(--border)}
 .dig-time{font-size:2.2rem;font-weight:900;letter-spacing:2px;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(46,230,168,.4);line-height:1.1}
 .dig-period{font-size:.85rem;color:var(--muted);font-weight:700;letter-spacing:3px}
 .clock-date{margin-top:8px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:8px;position:relative;z-index:1}
+
+/* ========== FX OVERLAY (Flowers / Fire / Sunlight / Fireworks) ========== */
+#fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.fx-particle{position:fixed;top:-50px;pointer-events:none;will-change:transform,opacity;animation-name:fxFall;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes fxFall{
+  0%{transform:translateY(-40px) rotate(0deg) scale(.8);opacity:1}
+  85%{opacity:1}
+  100%{transform:translateY(112vh) rotate(480deg) scale(1.1);opacity:0}
+}
+.fx-burst{position:fixed;width:0;height:0;pointer-events:none}
+.fx-burst span{position:absolute;font-size:22px;animation:burstGo .9s ease-out forwards}
+@keyframes burstGo{
+  0%{transform:translate(0,0) scale(.3);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}
+}
+/* Sunlight rays */
+#sunlight-rays{position:fixed;inset:-50%;pointer-events:none;z-index:1;background:conic-gradient(from 0deg at 50% 0%,transparent 0deg,rgba(255,235,150,.22) 15deg,transparent 30deg,rgba(255,235,150,.18) 45deg,transparent 60deg,rgba(255,235,150,.22) 75deg,transparent 90deg,rgba(255,235,150,.18) 105deg,transparent 120deg,rgba(255,235,150,.22) 135deg,transparent 150deg);animation:sunRotate 18s linear infinite;opacity:0;transition:opacity .6s}
+#sunlight-rays.active{opacity:1}
+@keyframes sunRotate{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -88,14 +140,23 @@ const CFG={
   SUCCESS_SOUND:"banega_first_5_sec.mp3?v=3",
   ERROR_SOUND:"sounds/wrong.mp3?v=3",
   GALLERY_MUSIC:"music/music.mp3?v=3",
+  CONGRATS_SOUND:"congratulation.mp3",
+  ANGRY_SOUND:"Angry scream - Sound Effect 2019.mp3",
+  RARE_SOUNDS:[
+    "Rare Achievement - Minecraft Sound Effect.mp3",
+    "Rare Achievement - Minecraft Sound Effect (1).mp3",
+    "Rare Achievement - Minecraft Sound Effect (2).mp3"
+  ],
   GALLERY_IMAGES:Array.from({length:47},(_,i)=>`gallery/${i+1}.jpg`),
   GALLERY_DELAY:3000
 };
 const SHEET_API_URL="https://script.google.com/macros/s/AKfycbysDr4cuD104SAUzl19urdFx1OFbyys4YzQlooSuWyrSHcg_KBWM8qW2plOkQI58Svrfw/exec";
 const ID_MAP={"208":"Guru","478":"Lalon","012":"Akash","433":"Pranto","473":"Samiul","197":"Tamim"};
-const IMG_MAP={"Guru":"images/guru.jpg","Lalon":"images/lalon.jpg","Akash":"images/akash.jpg","Pranto":"images/pranto.jpg","Samiul":"images/samiul.jpg","Tamim":"images/tamim.jpg"};
+const IMG_MAP={"Guru":"images/guru.jpg","Lalon":"images/lalon.jpg","Akash":"images/akash.jpg","Pranto":"images/pranto.jpg","Samiul":"images/samiul.jpg","Tamim":"images/timim.jpg"};
+IMG_MAP["Tamim"]="images/tamim.jpg";
 const TIERS=[[150,"লেজেন্ডারি","linear-gradient(135deg,#d1fae5,#2ee6a8,#00b4d8,#d1fae5)"],[100,"এপিক","linear-gradient(135deg,#fae8ff,#e879f9,#9333ea)"],[50,"রেয়ার","linear-gradient(135deg,#e0f2fe,#38bdf8,#0369a1)"],[0,"কমন","linear-gradient(135deg,#f1f5f9,#cbd5e1,#64748b)"]];
 let MEMBERS=[],SUMMARY={},BAZAR=[],BASA=[],LENDEN=[],MEAL_HEADERS=[],DAILY_MEALS=[],ME=null;
+let TOP_TWO_NAMES=[];
 const money=n=>"৳"+Number(n||0).toLocaleString("bn-BD",{maximumFractionDigits:2});
 const tierOf=m=>TIERS.find(t=>m>=t[0]);
 </script>
@@ -172,6 +233,7 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
     <h1>ড্যাশবোর্ড</h1><div class="sub" id="hello"></div>
     <div class="panel rate"><div>বর্তমান মিল রেট</div><div class="big" id="rate">৳০</div>
     <div class="live">লাইভ আপডেট চালু আছে</div><div class="meta" id="totals"></div></div>
+    <div id="myProfileBanner"></div>
     <div class="panel" id="myCard" style="display:flex;justify-content:center"></div>
   </section>
 
@@ -204,14 +266,20 @@ const tierOf=m=>TIERS.find(t=>m>=t[0]);
 
 <div id="modal" class="hide" onclick="this.classList.add('hide')"></div>
 
+<!-- FX overlays -->
+<div id="sunlight-rays"></div>
+<div id="fx-overlay"></div>
+
 <!-- Audio files -->
 <audio id="successAudio" src="banega_first_5_sec.mp3?v=3" preload="auto"></audio>
 <audio id="wrongAudio" src="sounds/wrong.mp3?v=3" preload="auto"></audio>
+<audio id="congratsAudio" src="congratulation.mp3" preload="auto"></audio>
+<audio id="angryAudio" src="Angry scream - Sound Effect 2019.mp3" preload="auto"></audio>
+<audio id="rareAudio" preload="auto"></audio>
 <audio id="galleryMusic" src="music/music.mp3?v=3" loop preload="auto"></audio>
 
 <script>
 const $=s=>document.querySelector(s);
-console.log("✅ v3 loaded — local audio mode");
 
 /* ================= THEME ================= */
 function setTheme(name){document.documentElement.setAttribute("data-theme",name);localStorage.setItem("theme",name);$("#dropdown").classList.add("hide")}
@@ -224,34 +292,24 @@ function toBn(num, pad=2){
   let s = String(num).padStart(pad,'0');
   return s.replace(/\d/g, d => bnDigits[d]);
 }
-
 function initClockTicks(){
-  const g = document.getElementById('clockTicks');
-  if(!g) return;
+  const g = document.getElementById('clockTicks'); if(!g) return;
   let html = '';
   const hourNums = ['১২','১','২','৩','৪','৫','৬','৭','৮','৯','১০','১১'];
   for(let i=0;i<60;i++){
-    const angle = i*6;
-    const isHour = i%5===0;
-    const r1 = isHour ? 78 : 83;
-    const r2 = 88;
-    const rad = (angle-90)*Math.PI/180;
-    const x1 = 100 + r1*Math.cos(rad);
-    const y1 = 100 + r1*Math.sin(rad);
-    const x2 = 100 + r2*Math.cos(rad);
-    const y2 = 100 + r2*Math.sin(rad);
+    const angle = i*6, isHour = i%5===0;
+    const r1 = isHour ? 78 : 83, r2 = 88, rad = (angle-90)*Math.PI/180;
+    const x1 = 100 + r1*Math.cos(rad), y1 = 100 + r1*Math.sin(rad);
+    const x2 = 100 + r2*Math.cos(rad), y2 = 100 + r2*Math.sin(rad);
     html += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${isHour?'var(--accent)':'var(--muted)'}" stroke-width="${isHour?2.4:1}" opacity="${isHour?0.9:0.45}"/>`;
   }
   for(let h=1;h<=12;h++){
-    const angle = h*30 - 90;
-    const rad = angle*Math.PI/180;
-    const x = 100 + 66*Math.cos(rad);
-    const y = 100 + 66*Math.sin(rad) + 4.5;
+    const angle = h*30 - 90, rad = angle*Math.PI/180;
+    const x = 100 + 66*Math.cos(rad), y = 100 + 66*Math.sin(rad) + 4.5;
     html += `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">${hourNums[h-1]}</text>`;
   }
   g.innerHTML = html;
 }
-
 function applyClockMode(){
   const isDigital = clockMode === 'digital';
   $("#analogClock").classList.toggle("hide", isDigital);
@@ -264,80 +322,174 @@ function toggleClockMode(){
   localStorage.setItem("clockMode", clockMode);
   applyClockMode();
 }
-
 function updateClock(){
   const now = new Date();
   const ms = now.getMilliseconds();
   const sec = now.getSeconds() + ms/1000;
   const min = now.getMinutes() + sec/60;
   const hr  = (now.getHours()%12) + min/60;
-  const secDeg = sec*6;
-  const minDeg = min*6;
-  const hrDeg  = hr*30;
-  const hh = document.getElementById("hourHand");
-  const mh = document.getElementById("minHand");
-  const sh = document.getElementById("secHand");
-  if(hh) hh.setAttribute("transform", `rotate(${hrDeg.toFixed(2)} 100 100)`);
-  if(mh) mh.setAttribute("transform", `rotate(${minDeg.toFixed(2)} 100 100)`);
-  if(sh) sh.setAttribute("transform", `rotate(${secDeg.toFixed(2)} 100 100)`);
-
-  let h24 = now.getHours();
-  const ampm = h24 >= 12 ? "PM" : "AM";
-  let h12 = h24 % 12; if(h12===0) h12 = 12;
-  const digTime = `${toBn(h12)}:${toBn(now.getMinutes())}:${toBn(now.getSeconds())}`;
-  const dt = document.getElementById("digTime");
-  const dp = document.getElementById("digPeriod");
-  if(dt) dt.textContent = digTime;
+  const hh = document.getElementById("hourHand"), mh = document.getElementById("minHand"), sh = document.getElementById("secHand");
+  if(hh) hh.setAttribute("transform", `rotate(${(hr*30).toFixed(2)} 100 100)`);
+  if(mh) mh.setAttribute("transform", `rotate(${(min*6).toFixed(2)} 100 100)`);
+  if(sh) sh.setAttribute("transform", `rotate(${(sec*6).toFixed(2)} 100 100)`);
+  let h24 = now.getHours(), ampm = h24 >= 12 ? "PM" : "AM", h12 = h24 % 12; if(h12===0) h12 = 12;
+  const dt = document.getElementById("digTime"), dp = document.getElementById("digPeriod");
+  if(dt) dt.textContent = `${toBn(h12)}:${toBn(now.getMinutes())}:${toBn(now.getSeconds())}`;
   if(dp) dp.textContent = ampm;
-
-  const dateStr = now.toLocaleDateString("bn-BD", { weekday:'long', day:'numeric', month:'long', year:'numeric' });
   const cd = document.getElementById("clockDate");
-  if(cd) cd.textContent = dateStr;
+  if(cd) cd.textContent = now.toLocaleDateString("bn-BD", { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 }
 
-/* ================= AUDIO (LOCAL FILES ONLY) ================= */
+/* ================= AUDIO SETUP ================= */
 const successAudio = document.getElementById("successAudio");
 const wrongAudio = document.getElementById("wrongAudio");
+const congratsAudio = document.getElementById("congratsAudio");
+const angryAudio = document.getElementById("angryAudio");
+const rareAudio = document.getElementById("rareAudio");
 const galleryMusic = document.getElementById("galleryMusic");
-successAudio.volume = 0.85;
-wrongAudio.volume = 0.6;
-galleryMusic.volume = 0.6;
+[successAudio,wrongAudio,congratsAudio,angryAudio,rareAudio,galleryMusic].forEach(a=>{if(a)a.volume=0.8;});
 
-successAudio.addEventListener("error", () => console.error("❌ successAudio load error — check file path"));
-successAudio.addEventListener("ended", () => console.log("⏹ Success audio ended (played once, stopped)"));
-
-function playSuccessOnce(){
-  try{
-    successAudio.pause();
-    successAudio.currentTime = 0;
-    const p = successAudio.play();
-    if(p && p.catch) p.catch(e => console.error("❌ successAudio play blocked:", e.name, e.message));
-  }catch(e){ console.error("❌ successAudio error:", e); }
+let rareSoundIdx = 0;
+function playRareAudio(){
+  rareSoundIdx = 0;
+  const tryPlay = () => {
+    if(rareSoundIdx >= CFG.RARE_SOUNDS.length){ console.warn("Rare sound candidates exhausted"); return; }
+    rareAudio.src = encodeURI(CFG.RARE_SOUNDS[rareSoundIdx]);
+    rareAudio.currentTime = 0;
+    rareAudio.play().catch(()=>{ rareSoundIdx++; tryPlay(); });
+  };
+  rareAudio.onerror = () => { rareSoundIdx++; tryPlay(); };
+  tryPlay();
 }
-
 function stopAllAudio(){
-  try{ successAudio.pause(); successAudio.currentTime = 0; }catch(e){}
-  try{ wrongAudio.pause(); wrongAudio.currentTime = 0; }catch(e){}
-  try{ galleryMusic.pause(); galleryMusic.currentTime = 0; }catch(e){}
+  [successAudio,wrongAudio,congratsAudio,angryAudio,rareAudio,galleryMusic].forEach(a=>{
+    try{ if(a){ a.pause(); a.currentTime=0; } }catch(e){}
+  });
   const btn = $("#musicBtn");
   if(btn) btn.innerHTML = "🎵 মিউজিক চালু করুন";
 }
-
-/* ================= GALLERY MUSIC (loop) ================= */
+function playSuccessOnce(){
+  try{
+    successAudio.pause(); successAudio.currentTime = 0;
+    successAudio.play().catch(e=>console.warn("successAudio blocked:", e.message));
+  }catch(e){}
+}
 function toggleGalleryMusic(){
   const btn = $("#musicBtn");
   if(galleryMusic.paused){
-    galleryMusic.play().then(()=>{ btn.innerHTML = "⏸ মিউজিক বন্ধ করুন"; })
-      .catch(e => console.error("❌ galleryMusic play blocked:", e.name));
+    galleryMusic.play().then(()=>{ btn.innerHTML = "⏸ মিউজিক বন্ধ করুন"; }).catch(()=>{});
+  } else { galleryMusic.pause(); btn.innerHTML = "🎵 মিউজিক চালু করুন"; }
+}
+
+/* ================= FX SYSTEM (Flowers / Fire / Sunlight / Fireworks) ================= */
+let fxInterval = null;
+let fxType = null;
+let memberSoundPlayed = false;
+
+function clearFX(){
+  if(fxInterval){ clearInterval(fxInterval); fxInterval = null; }
+  $("#fx-overlay").innerHTML = "";
+  $("#sunlight-rays").classList.remove("active");
+  document.body.classList.remove("shake");
+}
+
+function createParticle(emoji, opts={}){
+  const el = document.createElement("div");
+  el.className = "fx-particle";
+  el.textContent = emoji;
+  const size = opts.size || (18 + Math.random()*18);
+  el.style.left = (Math.random()*100) + "vw";
+  el.style.fontSize = size + "px";
+  const dur = opts.duration || (2.8 + Math.random()*2.5);
+  el.style.animationDuration = dur + "s";
+  el.style.filter = opts.glow ? `drop-shadow(0 0 8px ${opts.glow})` : "none";
+  $("#fx-overlay").appendChild(el);
+  setTimeout(()=>el.remove(), dur*1000 + 200);
+}
+
+function createBurst(emojis=["🎆","✨","🎇","💥"], count=14){
+  const cx = 20 + Math.random()*60;
+  const cy = 15 + Math.random()*45;
+  const burst = document.createElement("div");
+  burst.className = "fx-burst";
+  burst.style.left = cx + "vw";
+  burst.style.top = cy + "vh";
+  for(let i=0;i<count;i++){
+    const s = document.createElement("span");
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const ang = (Math.PI*2*i)/count + Math.random()*0.4;
+    const dist = 70 + Math.random()*110;
+    s.style.setProperty("--dx", (Math.cos(ang)*dist).toFixed(1)+"px");
+    s.style.setProperty("--dy", (Math.sin(ang)*dist).toFixed(1)+"px");
+    s.style.animationDelay = (Math.random()*0.12)+"s";
+    burst.appendChild(s);
+  }
+  $("#fx-overlay").appendChild(burst);
+  setTimeout(()=>burst.remove(), 1300);
+}
+
+function startMemberFX(id, name){
+  clearFX();
+  fxType = null;
+
+  const top2OrSpecial = TOP_TWO_NAMES.includes(name) || ["012","433","473"].includes(id);
+
+  if(id === "208" || name === "Guru"){
+    // 🔥 ANGRY MODE
+    fxType = "angry";
+    if(!memberSoundPlayed){
+      memberSoundPlayed = true;
+      try{ angryAudio.currentTime=0; angryAudio.play().catch(()=>{}); }catch(e){}
+    }
+    // Initial explosion + shake
+    document.body.classList.add("shake");
+    setTimeout(()=>document.body.classList.remove("shake"), 500);
+    createBurst(["💥","🔥","💣","🧨","⚡"], 18);
+    setTimeout(()=>createBurst(["💥","🔥","😡"], 14), 350);
+    // Continuous fire/angry rain
+    fxInterval = setInterval(()=>{
+      const pool = ["🔥","💥","💣","🧨","😡","🤬","⚡"];
+      createParticle(pool[Math.floor(Math.random()*pool.length)], {glow:"rgba(255,80,0,.8)"});
+      if(Math.random() < 0.25) createBurst(["💥","🔥"], 8);
+    }, 220);
+
+  } else if(top2OrSpecial){
+    // 🌸 LEGENDARY / FLOWER + FIREWORKS
+    fxType = "legendary";
+    if(!memberSoundPlayed){
+      memberSoundPlayed = true;
+      try{ congratsAudio.currentTime=0; congratsAudio.play().catch(()=>{}); }catch(e){}
+    }
+    createBurst(["🎆","🎇","✨","🌟","🎉"], 20);
+    setTimeout(()=>createBurst(["🎆","🎇","✨"], 18), 400);
+    setTimeout(()=>createBurst(["🌸","🌺","🎉"], 16), 750);
+    fxInterval = setInterval(()=>{
+      const flowers = ["🌸","🌺","🌼","🌷","💮","🏵️","✨","🎉"];
+      createParticle(flowers[Math.floor(Math.random()*flowers.length)], {duration: 3.5 + Math.random()*2});
+      if(Math.random() < 0.18) createBurst(["🎆","🎇","✨"], 10);
+    }, 260);
+
+  } else if(id === "478" || id === "197" || name === "Lalon" || name === "Tamim"){
+    // ☀️ RARE + SUNLIGHT
+    fxType = "sunlight";
+    if(!memberSoundPlayed){
+      memberSoundPlayed = true;
+      playRareAudio();
+    }
+    $("#sunlight-rays").classList.add("active");
+    fxInterval = setInterval(()=>{
+      const sparkles = ["✨","🌟","☀️","💫","⭐"];
+      createParticle(sparkles[Math.floor(Math.random()*sparkles.length)], {duration: 4 + Math.random()*2, glow:"rgba(255,230,120,.8)"});
+    }, 380);
+
   } else {
-    galleryMusic.pause();
-    btn.innerHTML = "🎵 মিউজিক চালু করুন";
+    // Normal profile
+    fxType = "normal";
   }
 }
 
 /* ================= GALLERY ================= */
 let galleryIdx=0, galleryInterval=null;
-
 function showGalleryImage(){
   const img=$("#gallery-img");
   img.classList.add("fade");
@@ -362,14 +514,17 @@ function navTo(id){
 /* ================= LOGOUT ================= */
 function logout(){
   ME = null;
+  memberSoundPlayed = false;
+  clearFX();
   stopAllAudio();
-  if(galleryInterval){ clearInterval(galleryInterval); galleryInterval = null; }
+  if(galleryInterval){ clearInterval(galleryInterval); galleryInterval=null; }
   ["s-dash","s-members","s-summary","s-meals","s-bazar","s-basa","s-lenden","s-gallery"].forEach(x=>$("#"+x).classList.add("hide"));
   $("#s-login").classList.remove("hide");
   $("#menuBtn").classList.add("hide");
   $("#dropdown").classList.add("hide");
   $("#idIn").value = "";
   $("#err").textContent = "";
+  $("#myProfileBanner").innerHTML = "";
   console.log("🚪 Logged out");
 }
 
@@ -386,9 +541,12 @@ async function loadData(){
         if(sumRows[i][0]){
           let rawName=String(sumRows[i][0]).trim(),cleanName=rawName;
           if(rawName.includes("Sammo")||rawName.includes("সাম্য")||rawName.includes("Guru"))cleanName="Guru";
-          MEMBERS.push({name:cleanName,meals:sumRows[i][1],mealCost:sumRows[i][2],dep:sumRows[i][3],balance:sumRows[i][4],img:IMG_MAP[cleanName]||""});
+          MEMBERS.push({name:cleanName,meals:Number(sumRows[i][1]||0),mealCost:sumRows[i][2],dep:sumRows[i][3],balance:sumRows[i][4],img:IMG_MAP[cleanName]||""});
         }
       }
+      // Determine TOP 2 by meals
+      const sorted = [...MEMBERS].sort((a,b)=>b.meals-a.meals);
+      TOP_TWO_NAMES = sorted.slice(0,2).map(x=>x.name);
     }
     let mealRows=json.meals,mStart=mealRows.findIndex(r=>r[0]==="Name");
     MEAL_HEADERS=[];DAILY_MEALS=[];
@@ -413,18 +571,51 @@ async function loadData(){
 
 function card(m){
   const t=tierOf(m.meals),isAdmin=m.name.includes("Tamim")||m.name.includes("তামীম");
+  const isLegendary = TOP_TWO_NAMES.includes(m.name);
+  if(isLegendary){
+    return `<div class="fc legendary-card">
+      <div class="leg-ribbon">👑 LEGENDARY</div>
+      <div class="crown-badge">👑</div>
+      <div class="rt">${m.meals}<small>${t[1]}</small></div>
+      <div class="nm">${m.name}${isAdmin?" ★":""}</div>
+      ${m.img?`<img src="${m.img}" alt="">`:`<div class="ph">👤</div>`}
+      <div class="stats">
+        <div><b>${money(m.dep)}</b><span>জমা</span></div>
+        <div><b>${money(m.mealCost)}</b><span>খরচ</span></div>
+        <div><b>${money(m.balance)}</b><span>ব্যালেন্স</span></div>
+        <div><b>${m.meals}</b><span>মিল</span></div>
+      </div>
+      <div class="tier" style="color:#5a3a00;font-weight:900">👑 LEGENDARY · ${isAdmin?"এডমিন":"সদস্য"}</div>
+    </div>`;
+  }
   return `<div class="fc" style="background:${t[2]}"><div class="rt">${m.meals}<small>${t[1]}</small></div>
   <div class="nm">${m.name}${isAdmin?" ★":""}</div>${m.img?`<img src="${m.img}" alt="">`:`<div class="ph">👤</div>`}
   <div class="stats"><div><b>${money(m.dep)}</b><span>জমা</span></div><div><b>${money(m.mealCost)}</b><span>খরচ</span></div>
   <div><b>${money(m.balance)}</b><span>ব্যালেন্স</span></div><div><b>${m.meals}</b><span>মিল</span></div></div>
   <div class="tier">${t[1]} · ${isAdmin?"এডমিন":"সদস্য"}</div></div>`;
 }
+
 function renderAll(){
   if(ME){
     const m=MEMBERS.find(x=>x.name===ME.name)||MEMBERS[0];
-    if(m){$("#hello").textContent=`স্বাগতম, ${m.name}`;$("#rate").textContent=money(SUMMARY.mealRate);
-    $("#totals").innerHTML=`<span>মোট মিল: ${SUMMARY.totalMeals}</span><span>মোট বাজার: ${money(SUMMARY.totalBazar)}</span><span>মোট জমা: ${money(SUMMARY.totalDep)}</span>`;
-    $("#myCard").innerHTML=card(m)}
+    if(m){
+      $("#hello").textContent=`স্বাগতম, ${m.name}`;
+      $("#rate").textContent=money(SUMMARY.mealRate);
+      $("#totals").innerHTML=`<span>মোট মিল: ${SUMMARY.totalMeals}</span><span>মোট বাজার: ${money(SUMMARY.totalBazar)}</span><span>মোট জমা: ${money(SUMMARY.totalDep)}</span>`;
+      $("#myCard").innerHTML=card(m);
+      // Congratulation banner for Top 2 / special IDs
+      const isTop2 = TOP_TWO_NAMES.includes(m.name);
+      const banner = $("#myProfileBanner");
+      if(isTop2){
+        banner.innerHTML = `<div class="congrats-banner">🎉 অভিনন্দন ${m.name}! আপনি সেরা ২ জন মিল হোল্ডারের একজন! 🏆</div>`;
+      } else {
+        banner.innerHTML = "";
+      }
+      // Trigger member-specific FX once per login
+      if(!memberSoundPlayed){
+        startMemberFX(ME.id, m.name);
+      }
+    }
   }
   $("#membersGrid").innerHTML=MEMBERS.map(m=>`<div class="clickable">${card(m)}</div>`).join("");
   if(SUMMARY.totalBazar){
@@ -444,6 +635,7 @@ function renderAll(){
   $("#basa-table").innerHTML=BASA.map(b=>`<tr><td>${b.name}</td><td>${money(b.rent)}</td><td>${money(b.khala)}</td><td>${money(b.service)}</td><td>${money(b.electricity)}</td><td>${money(b.wifi)}</td><td><b>${money(b.total)}</b></td><td class="green">${money(b.paid)}</td></tr>`).join("");
   $("#lenden-table").innerHTML=LENDEN.map(l=>`<tr><td>${l.date}</td><td class="green">${l.from}</td><td class="red">${l.to}</td><td><b>${money(l.amount)}</b></td><td>${l.note}</td></tr>`).join("");
 }
+
 function runLoad(done){
   const load=$("#load"),bar=$("#bar"),pct=$("#pct");load.classList.remove("hide");let p=0;
   const timer=setInterval(()=>{p+=2;bar.style.width=p+"%";pct.textContent=p+"%";
@@ -460,7 +652,7 @@ async function login(){
     return;
   }
 
-  // ✅ সঠিক ID → শুধু একবার বাজবে, শেষ হলে থেমে যাবে (loop নেই)
+  // ✅ সঠিক ID → success audio একবার বাজবে
   playSuccessOnce();
 
   $("#err").textContent="লোড হচ্ছে...";
@@ -474,6 +666,7 @@ async function login(){
 
   $("#err").textContent="";
   ME={id:v,name:ID_MAP[v]};
+  memberSoundPlayed = false;
 
   runLoad(()=>{
     try{
